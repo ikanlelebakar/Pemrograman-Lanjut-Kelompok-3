@@ -1,15 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+using Guna.UI2.WinForms;
 
 namespace ProjekPL_Gabungan
 {
@@ -44,75 +41,51 @@ namespace ProjekPL_Gabungan
         private int halamanAktif = 1;
         private const int DATA_PER_HALAMAN = 7;
         private bool sudahDimuat = false;
-        private bool sedangResetPlaceholder = false;
 
-        private TextBox boxSearch;
-        private Label lblPlaceholderSearch;
-        private DataGridView gridRiwayat;
-        private Label lblInfoCatatan;
-        private Panel panelTabelContainer;
-        private Panel panelDetailContainer;
+        private Guna2Button[] tombolFilterKategori;
+        private Guna2Button[] tombolHalaman;
 
-        private const string PLACEHOLDER_SEARCH = "Cari nama produk, ID, atau kategori...";
+        private static readonly Color WarnaUtama = Color.FromArgb(29, 64, 82);
+        private static readonly Color WarnaBorder = Color.FromArgb(213, 224, 229);
+        private static readonly Color WarnaTeksGelap = Color.FromArgb(22, 48, 63);
+        private static readonly Color WarnaTeksAbu = Color.FromArgb(100, 116, 139);
 
         public FormRiwayatStok()
         {
             InitializeComponent();
-            DeteksiKontrolOtomatis();
-            HubungkanEventOtomatis();
+
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.FormBorderStyle = FormBorderStyle.None;
+
+            tombolFilterKategori = new[]
+            {
+                btnFilterSemua,
+                btnFilterMasuk,
+                btnFilterBarangKeluar,
+                btnFilterBaru,
+                btnFilterPenyesuaian
+            };
+
+            tombolHalaman = new[]
+            {
+                btnPage1,
+                btnpage2,
+                btnPage3
+            };
+
+            HubungkanEvent();
             this.Load += FormRiwayatStok_Load;
-            this.Resize += (s, e) => RapikanSemuaElemenUI();
-            this.FormClosed += (s, e) => { if (!FormLogin.SedangBerpindah && !FormLogin.SedangKeluar) FormLogin.Instance.Show(); };
+            this.FormClosed += (s, e) =>
+            {
+                if (!FormLogin.SedangBerpindah && !FormLogin.SedangKeluar)
+                    FormLogin.Instance.Show();
+            };
         }
 
-        private IEnumerable<Control> SemuaKontrol(Control root)
+        private Font BuatFont(float size, FontStyle style = FontStyle.Regular)
         {
-            foreach (Control c in root.Controls)
-            {
-                yield return c;
-                foreach (Control child in SemuaKontrol(c))
-                    yield return child;
-            }
-        }
-
-        private T CariKontrol<T>(params string[] kandidatNama) where T : Control
-        {
-            foreach (string nama in kandidatNama)
-            {
-                var found = Controls.Find(nama, true).FirstOrDefault() as T;
-                if (found != null) return found;
-            }
-            return null;
-        }
-
-        private void DeteksiKontrolOtomatis()
-        {
-            // Deteksi DataGridView utama meskipun namanya bukan dgvRiwayat
-            gridRiwayat = CariKontrol<DataGridView>("dgvRiwayat", "dgvProduk")
-                          ?? SemuaKontrol(this).OfType<DataGridView>().FirstOrDefault();
-
-            if (gridRiwayat != null)
-            {
-                panelTabelContainer = gridRiwayat.Parent as Panel;
-                if (panelTabelContainer != null)
-                {
-                    lblInfoCatatan = panelTabelContainer.Controls.OfType<Label>()
-                        .FirstOrDefault(l => l.Top >= gridRiwayat.Bottom - 5 || l.Text.Contains("Menampilkan"));
-                }
-            }
-
-            panelDetailContainer = CariKontrol<Panel>("pnlDetailPerubahan")
-                ?? SemuaKontrol(this).OfType<Panel>()
-                    .FirstOrDefault(p => p.Controls.OfType<Label>().Any(l => l.Text.Contains("Detail Perubahan")));
-
-            var pnlSearch = CariKontrol<Panel>("pnlSearch");
-            if (pnlSearch != null)
-            {
-                boxSearch = pnlSearch.Controls.OfType<TextBox>().FirstOrDefault();
-                lblPlaceholderSearch = pnlSearch.Controls.OfType<Label>().FirstOrDefault();
-            }
-            if (boxSearch == null)
-                boxSearch = CariKontrol<TextBox>("txtSearch");
+            string family = FontFamily.Families.Any(f => f.Name == "Poppins") ? "Poppins" : "Segoe UI";
+            return new Font(family, size, style);
         }
 
         private void FormRiwayatStok_Load(object sender, EventArgs e)
@@ -120,8 +93,6 @@ namespace ProjekPL_Gabungan
             if (sudahDimuat) return;
             sudahDimuat = true;
 
-            RapikanSemuaElemenUI();
-            SiapkanSearchBar();
             AturTampilanTabel();
             IsiDataAwalFigma();
             TampilkanDataTabel();
@@ -131,421 +102,120 @@ namespace ProjekPL_Gabungan
                 TampilkanDetailPerubahan(daftarRiwayat[0]);
         }
 
-        private void RapikanSemuaElemenUI()
+        private void HubungkanEvent()
         {
-            // 1. Rapikan Sidebar: pastikan teks "Tambah Produk" dan "Riwayat Stok" tampil penuh & ikon Logout masuk ke kotak
-            var pnlSidebar = CariKontrol<Panel>("pnlSidebar");
-            if (pnlSidebar != null)
+            btnDashboard.Click += (s, e) => FormLogin.Buka(this, new FormDashboard());
+            btnAddKasir.Click += (s, e) => FormLogin.Buka(this, new FormTambahKasir());
+            btnTambahProduk.Click += (s, e) => FormLogin.Buka(this, new FormTambahProduk());
+
+            btnLogout.Click += (s, e) =>
             {
-                var tombolSidebar = pnlSidebar.Controls.OfType<Button>().OrderBy(b => b.Top).ToList();
-                var ikonSidebar = pnlSidebar.Controls.OfType<PictureBox>()
-                    .Where(p => p.Width <= 45 && p.Height <= 45)
-                    .OrderBy(p => p.Top)
-                    .ToList();
+                if (MessageBox.Show("Kembali ke halaman login?", "Konfirmasi Logout", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    FormLogin.Buka(this, FormLogin.Instance);
+            };
 
-                foreach (var btn in tombolSidebar)
-                {
-                    btn.AutoSize = false;
-                    btn.AutoEllipsis = false;
-                    btn.Width = Math.Max(btn.Width, pnlSidebar.ClientSize.Width - 24);
-                    btn.Left = (pnlSidebar.ClientSize.Width - btn.Width) / 2;
-                    btn.TextAlign = ContentAlignment.MiddleLeft;
-                    btn.Padding = new Padding(40, 0, 4, 0);
-
-                    if (btn.Name == "btnTambahProduk" || btn.Text.StartsWith("Tambah"))
-                        btn.Text = "Tambah Produk";
-                    else if (btn.Name == "btnRiwayatStok" || btn.Text.StartsWith("Riwayat"))
-                    {
-                        btn.Text = "Riwayat Stok";
-                        btn.BackColor = Color.FromArgb(155, 184, 205);
-                        btn.ForeColor = Color.White;
-                        btn.Font = new Font(btn.Font.FontFamily, btn.Font.Size, FontStyle.Bold);
-                        btn.FlatAppearance.BorderSize = 0;
-                    }
-                    else if (btn.Name != "btnLogout" && !btn.Text.Contains("Logout"))
-                    {
-                        btn.BackColor = Color.FromArgb(30, 58, 77);
-                        btn.ForeColor = Color.FromArgb(226, 232, 240);
-                    }
-                }
-
-                // Pasangkan setiap ikon kecil ke tombol sidebar terdekat secara vertikal (termasuk ikon Logout)
-                foreach (var pic in ikonSidebar)
-                {
-                    var targetBtn = tombolSidebar
-                        .OrderBy(b => Math.Abs((b.Top + b.Height / 2) - (pic.Top + pic.Height / 2)))
-                        .FirstOrDefault();
-
-                    if (targetBtn != null)
-                    {
-                        pic.Anchor = targetBtn.Anchor;
-                        pic.BackColor = targetBtn.BackColor;
-                        pic.SizeMode = PictureBoxSizeMode.Zoom;
-                        pic.Size = new Size(18, 18);
-                        pic.Location = new Point(
-                            targetBtn.Left + 14,
-                            targetBtn.Top + (targetBtn.Height - pic.Height) / 2
-                        );
-                        pic.BringToFront();
-
-                        pic.Click -= IkonSidebar_Click;
-                        pic.Tag = targetBtn;
-                        pic.Click += IkonSidebar_Click;
-                    }
-                }
+            // Tombol filter kategori
+            foreach (var btn in tombolFilterKategori)
+            {
+                string kategoriTarget = btn.Text.Trim();
+                btn.Click += (s, e) => SetTombolFilterAktif(btn, kategoriTarget);
             }
 
-            // 2. Rapikan Panel Kanan ("Detail Perubahan") & Tombol Bawahnya agar tidak terpotong di bawah layar
-            if (panelDetailContainer != null && panelDetailContainer.Parent != null)
+            // Tombol filter periode
+            btnFilterPeriode.Click += (s, e) =>
             {
-                int batasBawahContent = panelDetailContainer.Parent.ClientSize.Height - 14;
-                if (panelDetailContainer.Bottom > batasBawahContent)
-                {
-                    panelDetailContainer.Height = Math.Max(480, batasBawahContent - panelDetailContainer.Top);
-                }
+                indeksPeriode = (indeksPeriode + 1) % daftarPeriode.Length;
+                btnFilterPeriode.Text = daftarPeriode[indeksPeriode];
+                halamanAktif = 1;
+                TampilkanDataTabel();
+            };
 
-                var btnBatal = CariKontrol<Button>("btnBatalkanPerubahan")
-                    ?? panelDetailContainer.Controls.OfType<Button>().FirstOrDefault(b => b.Text.Contains("Batalkan"));
-                var btnExport = CariKontrol<Button>("btnExportLaporan")
-                    ?? panelDetailContainer.Controls.OfType<Button>().FirstOrDefault(b => b.Text.Contains("Export"));
-
-                int marginX = 14;
-                int lebarTombol = panelDetailContainer.ClientSize.Width - (marginX * 2);
-                int tinggiTombol = 36;
-
-                if (btnBatal != null)
-                {
-                    btnBatal.Size = new Size(lebarTombol, tinggiTombol);
-                    btnBatal.Location = new Point(marginX, panelDetailContainer.ClientSize.Height - tinggiTombol - 12);
-                    btnBatal.TextAlign = ContentAlignment.MiddleCenter;
-                    btnBatal.Padding = new Padding(0);
-                }
-
-                if (btnExport != null)
-                {
-                    int posYExport = (btnBatal != null) ? (btnBatal.Top - tinggiTombol - 8) : (panelDetailContainer.ClientSize.Height - tinggiTombol - 12);
-                    btnExport.Size = new Size(lebarTombol, tinggiTombol);
-                    btnExport.Location = new Point(marginX, posYExport);
-                    btnExport.TextAlign = ContentAlignment.MiddleCenter;
-                    btnExport.Padding = new Padding(16, 0, 0, 0);
-
-                    // Masukkan ikon download yang melayang ke dalam tombol Export Laporan
-                    var picExport = panelDetailContainer.Controls.OfType<PictureBox>()
-                        .Where(p => p.Width <= 35 && p.Top > 350)
-                        .FirstOrDefault();
-
-                    if (picExport != null)
-                    {
-                        picExport.BackColor = btnExport.BackColor;
-                        picExport.SizeMode = PictureBoxSizeMode.Zoom;
-                        picExport.Size = new Size(16, 16);
-                        int teksW = TextRenderer.MeasureText(btnExport.Text, btnExport.Font).Width;
-                        int iconX = btnExport.Left + Math.Max(14, (btnExport.Width - teksW) / 2 - 14);
-                        picExport.Location = new Point(iconX, btnExport.Top + (btnExport.Height - 16) / 2);
-                        picExport.BringToFront();
-                    }
-                }
-            }
-
-            // 3. Sejajarkan tombol "+ Catat Barang Masuk" agar tidak keluar dari batas kanan konten
-            var btnCatat = CariKontrol<Button>("btnCatatBarangMasuk")
-                ?? SemuaKontrol(this).OfType<Button>().FirstOrDefault(b => b.Text.Contains("Catat"));
-            if (btnCatat != null && btnCatat.Parent != null)
-            {
-                btnCatat.AutoSize = false;
-                btnCatat.Size = new Size(185, 38);
-                btnCatat.TextAlign = ContentAlignment.MiddleCenter;
-                btnCatat.Padding = new Padding(0);
-
-                int batasKanan = (panelDetailContainer != null)
-                    ? panelDetailContainer.Right
-                    : (btnCatat.Parent.ClientSize.Width - 16);
-                btnCatat.Left = batasKanan - btnCatat.Width;
-            }
-
-            // 4. Rapikan semua tombol filter di atas tabel agar sejajar 1 baris & tidak saling bertabrakan
-            if (panelTabelContainer != null && gridRiwayat != null)
-            {
-                if (panelDetailContainer != null && panelTabelContainer.Right > panelDetailContainer.Left - 12)
-                {
-                    panelTabelContainer.Width = panelDetailContainer.Left - panelTabelContainer.Left - 14;
-                }
-                if (panelTabelContainer.Parent != null)
-                {
-                    int batasBawah = panelTabelContainer.Parent.ClientSize.Height - 14;
-                    if (panelTabelContainer.Bottom > batasBawah)
-                        panelTabelContainer.Height = Math.Max(480, batasBawah - panelTabelContainer.Top);
-                }
-
-                var tombolAtasTabel = panelTabelContainer.Controls.OfType<Button>()
-                    .Where(b => b.Top < gridRiwayat.Top)
-                    .OrderBy(b => b.Left)
-                    .ToList();
-
-                var btnPeriode = tombolAtasTabel.FirstOrDefault(b => b.Text.Contains("hari") || b.Text.Contains("waktu") || b.Name == "btnFilterPeriode");
-                var tombolKategori = tombolAtasTabel.Where(b => b != btnPeriode).ToList();
-
-                int curX = 14;
-                int rowY = 12;
-                foreach (var btn in tombolKategori)
-                {
-                    int lebarPas = TextRenderer.MeasureText(btn.Text, btn.Font).Width + 22;
-                    btn.AutoSize = false;
-                    btn.Location = new Point(curX, rowY);
-                    btn.Size = new Size(lebarPas, 30);
-                    btn.TextAlign = ContentAlignment.MiddleCenter;
-                    btn.Padding = new Padding(0);
-                    curX += lebarPas + 6;
-                }
-
-                if (btnPeriode != null)
-                {
-                    btnPeriode.AutoSize = false;
-                    btnPeriode.Size = new Size(126, 30);
-                    btnPeriode.Location = new Point(panelTabelContainer.ClientSize.Width - btnPeriode.Width - 14, rowY);
-                    btnPeriode.TextAlign = ContentAlignment.MiddleCenter;
-                    btnPeriode.Padding = new Padding(18, 0, 4, 0);
-
-                    var picKalender = panelTabelContainer.Controls.OfType<PictureBox>()
-                        .FirstOrDefault(p => p.Width <= 35 && p.Top < gridRiwayat.Top);
-                    if (picKalender != null)
-                    {
-                        picKalender.BackColor = btnPeriode.BackColor;
-                        picKalender.SizeMode = PictureBoxSizeMode.Zoom;
-                        picKalender.Size = new Size(15, 15);
-                        picKalender.Location = new Point(btnPeriode.Left + 8, btnPeriode.Top + (btnPeriode.Height - 15) / 2);
-                        picKalender.BringToFront();
-                    }
-                }
-
-                gridRiwayat.Top = rowY + 38;
-                int areaBawah = 48;
-                gridRiwayat.Height = Math.Max(200, panelTabelContainer.ClientSize.Height - gridRiwayat.Top - areaBawah);
-            }
-        }
-
-        private void IkonSidebar_Click(object sender, EventArgs e)
-        {
-            if (sender is PictureBox pic && pic.Tag is Button btn)
-                btn.PerformClick();
-        }
-
-        private bool IsPlaceholderSearch(string teks)
-        {
-            if (string.IsNullOrWhiteSpace(teks)) return true;
-            string t = teks.Trim();
-            return t == PLACEHOLDER_SEARCH || t.StartsWith("Cari nama produk");
-        }
-
-        private void SiapkanSearchBar()
-        {
-            if (boxSearch == null) return;
-
-            boxSearch.ReadOnly = false;
-            boxSearch.Enabled = true;
-            sedangResetPlaceholder = true;
-            if (lblPlaceholderSearch != null)
-            {
-                boxSearch.Clear();
-                lblPlaceholderSearch.Visible = true;
-            }
-            else
-            {
-                boxSearch.Text = PLACEHOLDER_SEARCH;
-                boxSearch.ForeColor = Color.FromArgb(100, 116, 139);
-            }
-            sedangResetPlaceholder = false;
-        }
-
-        private void HubungkanEventOtomatis()
-        {
-            var bTambahProduk = CariKontrol<Button>("btnTambahProduk")
-                ?? SemuaKontrol(this).OfType<Button>().FirstOrDefault(b => b.Text.StartsWith("Tambah"));
-            if (bTambahProduk != null)
-            {
-                bTambahProduk.Click += (s, e) =>
-                {
-                    var frm = new FormTambahProduk();
-                    frm.StartPosition = FormStartPosition.Manual;
-                    frm.Location = this.Location;
-                    frm.Size = this.Size;
-                    FormLogin.Buka(this, frm);
-                };
-            }
-
-            var bDashboard = CariKontrol<Button>("btnDashboard");
-            if (bDashboard != null)
-                bDashboard.Click += (s, e) => FormLogin.Buka(this, new FormDashboard());
-
-            var bAddKasir = CariKontrol<Button>("btnAddKasir");
-            if (bAddKasir != null)
-                bAddKasir.Click += (s, e) => FormLogin.Buka(this, new FormTambahKasir());
-
-            var bLogout = CariKontrol<Button>("btnLogout");
-            if (bLogout != null)
-            {
-                bLogout.Click += (s, e) =>
-                {
-                    if (MessageBox.Show("Kembali ke halaman login?", "Konfirmasi Logout", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                        FormLogin.Buka(this, FormLogin.Instance);
-                };
-            }
-
-            // Hubungkan semua tombol filter di atas tabel berdasarkan teksnya
-            if (panelTabelContainer != null && gridRiwayat != null)
-            {
-                var tombolFilter = panelTabelContainer.Controls.OfType<Button>()
-                    .Where(b => b.Top < gridRiwayat.Top)
-                    .ToList();
-
-                foreach (var btn in tombolFilter)
-                {
-                    string teks = btn.Text.Trim();
-                    if (teks.Contains("hari") || teks.Contains("waktu") || btn.Name == "btnFilterPeriode")
-                    {
-                        btn.Click += (s, e) =>
-                        {
-                            indeksPeriode = (indeksPeriode + 1) % daftarPeriode.Length;
-                            btn.Text = daftarPeriode[indeksPeriode];
-                            halamanAktif = 1;
-                            TampilkanDataTabel();
-                        };
-                    }
-                    else
-                    {
-                        string kategoriTarget = teks;
-                        btn.Click += (s, e) => SetTombolFilterAktif(btn, kategoriTarget);
-                    }
-                }
-            }
-
-            var bCatat = CariKontrol<Button>("btnCatatBarangMasuk")
-                ?? SemuaKontrol(this).OfType<Button>().FirstOrDefault(b => b.Text.Contains("Catat"));
-            if (bCatat != null) bCatat.Click += BtnCatatBarangMasuk_Click;
-
-            var bExport = CariKontrol<Button>("btnExportLaporan")
-                ?? SemuaKontrol(this).OfType<Button>().FirstOrDefault(b => b.Text.Contains("Export"));
-            if (bExport != null) bExport.Click += BtnExportLaporan_Click;
-
-            var bBatal = CariKontrol<Button>("btnBatalkanPerubahan")
-                ?? SemuaKontrol(this).OfType<Button>().FirstOrDefault(b => b.Text.Contains("Batalkan"));
-            if (bBatal != null) bBatal.Click += BtnBatalkanPerubahan_Click;
+            // Aksi utama
+            btnCatatBarangMasuk.Click += BtnCatatBarangMasuk_Click;
+            btnBatalkanPerubahan.Click += BtnBatalkanPerubahan_Click;
 
             // Pagination
-            var bPrev = CariKontrol<Button>("btnPrefProduk", "btnPrevRiwayat");
-            if (bPrev != null) bPrev.Click += (s, e) => { if (halamanAktif > 1) { halamanAktif--; TampilkanDataTabel(); } };
-
-            var bP1 = CariKontrol<Button>("btnPage1");
-            if (bP1 != null) bP1.Click += (s, e) => { halamanAktif = 1; TampilkanDataTabel(); };
-
-            var bP2 = CariKontrol<Button>("btnpage2", "btnPage2");
-            if (bP2 != null) bP2.Click += (s, e) => { halamanAktif = 2; TampilkanDataTabel(); };
-
-            var bP3 = CariKontrol<Button>("btnPage3");
-            if (bP3 != null) bP3.Click += (s, e) => { halamanAktif = 3; TampilkanDataTabel(); };
-
-            var bNext = CariKontrol<Button>("btnNextProduk", "btnNextRiwayat");
-            if (bNext != null)
+            btnPrefProduk.Click += (s, e) =>
             {
-                bNext.Click += (s, e) =>
+                if (halamanAktif > 1)
                 {
-                    int totalHal = Math.Max(1, (int)Math.Ceiling((double)AmbilDataTerfilter().Count / DATA_PER_HALAMAN));
-                    if (halamanAktif < totalHal) { halamanAktif++; TampilkanDataTabel(); }
-                };
-            }
-
-            // Search Bar
-            if (boxSearch != null)
-            {
-                if (lblPlaceholderSearch != null)
-                    lblPlaceholderSearch.Click += (s, e) => { lblPlaceholderSearch.Visible = false; boxSearch.Focus(); };
-
-                boxSearch.Enter += (s, e) =>
-                {
-                    if (lblPlaceholderSearch != null) lblPlaceholderSearch.Visible = false;
-                    if (IsPlaceholderSearch(boxSearch.Text))
-                    {
-                        sedangResetPlaceholder = true;
-                        boxSearch.Clear();
-                        boxSearch.ForeColor = Color.FromArgb(30, 41, 59);
-                        sedangResetPlaceholder = false;
-                    }
-                };
-
-                boxSearch.MouseDown += (s, e) =>
-                {
-                    if (lblPlaceholderSearch != null) lblPlaceholderSearch.Visible = false;
-                    if (IsPlaceholderSearch(boxSearch.Text))
-                    {
-                        sedangResetPlaceholder = true;
-                        boxSearch.Clear();
-                        boxSearch.ForeColor = Color.FromArgb(30, 41, 59);
-                        sedangResetPlaceholder = false;
-                    }
-                };
-
-                boxSearch.TextChanged += (s, e) =>
-                {
-                    if (sedangResetPlaceholder) return;
-                    if (lblPlaceholderSearch != null)
-                        lblPlaceholderSearch.Visible = string.IsNullOrEmpty(boxSearch.Text);
-                    halamanAktif = 1;
+                    halamanAktif--;
                     TampilkanDataTabel();
-                };
+                }
+            };
 
-                boxSearch.Leave += (s, e) =>
-                {
-                    if (string.IsNullOrWhiteSpace(boxSearch.Text))
-                    {
-                        sedangResetPlaceholder = true;
-                        if (lblPlaceholderSearch != null)
-                        {
-                            boxSearch.Clear();
-                            lblPlaceholderSearch.Visible = true;
-                        }
-                        else
-                        {
-                            boxSearch.Text = PLACEHOLDER_SEARCH;
-                            boxSearch.ForeColor = Color.FromArgb(100, 116, 139);
-                        }
-                        sedangResetPlaceholder = false;
-                    }
-                };
-            }
+            btnPage1.Click += (s, e) => { halamanAktif = 1; TampilkanDataTabel(); };
+            btnpage2.Click += (s, e) => { halamanAktif = 2; TampilkanDataTabel(); };
+            btnPage3.Click += (s, e) => { halamanAktif = 3; TampilkanDataTabel(); };
 
-            if (gridRiwayat != null)
+            btnNextProduk.Click += (s, e) =>
             {
-                gridRiwayat.CellClick += GridRiwayat_CellClick;
-                gridRiwayat.CellPainting += GridRiwayat_CellPainting;
-            }
+                int totalHal = Math.Max(1, (int)Math.Ceiling((double)AmbilDataTerfilter().Count / DATA_PER_HALAMAN));
+                if (halamanAktif < totalHal)
+                {
+                    halamanAktif++;
+                    TampilkanDataTabel();
+                }
+            };
+
+            // Search bar (menggunakan PlaceholderText bawaan Guna2TextBox)
+            txtSearch.TextChanged += (s, e) =>
+            {
+                halamanAktif = 1;
+                TampilkanDataTabel();
+            };
+
+            // DataGridView
+            dvgRiwayat.CellClick += GridRiwayat_CellClick;
+            dvgRiwayat.CellPainting += GridRiwayat_CellPainting;
         }
 
         private void AturTampilanTabel()
         {
-            if (gridRiwayat == null) return;
+            dvgRiwayat.AllowUserToAddRows = false;
+            dvgRiwayat.AllowUserToDeleteRows = false;
+            dvgRiwayat.ReadOnly = true;
+            dvgRiwayat.RowHeadersVisible = false;
+            dvgRiwayat.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dvgRiwayat.MultiSelect = false;
 
-            gridRiwayat.AllowUserToAddRows = false;
-            gridRiwayat.AllowUserToDeleteRows = false;
-            gridRiwayat.ReadOnly = true;
-            gridRiwayat.RowHeadersVisible = false;
-            gridRiwayat.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            gridRiwayat.MultiSelect = false;
+            dvgRiwayat.RowTemplate.Height = 52;
+            dvgRiwayat.ColumnHeadersHeight = 36;
+            dvgRiwayat.EnableHeadersVisualStyles = false;
+            dvgRiwayat.BackgroundColor = Color.White;
+            dvgRiwayat.GridColor = WarnaBorder;
+            dvgRiwayat.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            dvgRiwayat.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
 
-            gridRiwayat.RowTemplate.Height = 52;
-            gridRiwayat.ColumnHeadersHeight = 38;
-            gridRiwayat.EnableHeadersVisualStyles = false;
-            gridRiwayat.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
-            gridRiwayat.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(100, 116, 139);
-            gridRiwayat.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            Color headerBg = Color.FromArgb(27, 54, 71);
+            Color altBg = Color.FromArgb(247, 250, 251);
+            Color selBg = Color.FromArgb(232, 240, 245);
 
-            gridRiwayat.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-            gridRiwayat.DefaultCellStyle.ForeColor = Color.FromArgb(30, 41, 59);
-            gridRiwayat.DefaultCellStyle.BackColor = Color.White;
-            gridRiwayat.DefaultCellStyle.SelectionBackColor = Color.FromArgb(248, 250, 252);
-            gridRiwayat.DefaultCellStyle.SelectionForeColor = Color.FromArgb(30, 41, 59);
+            dvgRiwayat.ColumnHeadersDefaultCellStyle.BackColor = headerBg;
+            dvgRiwayat.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dvgRiwayat.ColumnHeadersDefaultCellStyle.SelectionBackColor = headerBg;
+            dvgRiwayat.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
+            dvgRiwayat.ColumnHeadersDefaultCellStyle.Font = BuatFont(8.2F, FontStyle.Bold);
 
-            gridRiwayat.GridColor = Color.FromArgb(241, 245, 249);
-            gridRiwayat.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            dvgRiwayat.DefaultCellStyle.Font = BuatFont(9F, FontStyle.Regular);
+            dvgRiwayat.DefaultCellStyle.ForeColor = WarnaTeksGelap;
+            dvgRiwayat.DefaultCellStyle.BackColor = Color.White;
+            dvgRiwayat.DefaultCellStyle.SelectionBackColor = selBg;
+            dvgRiwayat.DefaultCellStyle.SelectionForeColor = WarnaTeksGelap;
+
+            dvgRiwayat.AlternatingRowsDefaultCellStyle.BackColor = altBg;
+            dvgRiwayat.AlternatingRowsDefaultCellStyle.ForeColor = WarnaTeksGelap;
+            dvgRiwayat.AlternatingRowsDefaultCellStyle.SelectionBackColor = selBg;
+            dvgRiwayat.AlternatingRowsDefaultCellStyle.SelectionForeColor = WarnaTeksGelap;
+
+            dvgRiwayat.ThemeStyle.HeaderStyle.BackColor = headerBg;
+            dvgRiwayat.ThemeStyle.HeaderStyle.ForeColor = Color.White;
+            dvgRiwayat.ThemeStyle.RowsStyle.BackColor = Color.White;
+            dvgRiwayat.ThemeStyle.RowsStyle.SelectionBackColor = selBg;
+            dvgRiwayat.ThemeStyle.RowsStyle.SelectionForeColor = WarnaTeksGelap;
+            dvgRiwayat.ThemeStyle.AlternatingRowsStyle.BackColor = altBg;
+            dvgRiwayat.ThemeStyle.AlternatingRowsStyle.SelectionBackColor = selBg;
+            dvgRiwayat.ThemeStyle.AlternatingRowsStyle.SelectionForeColor = WarnaTeksGelap;
         }
 
         private void IsiDataAwalFigma()
@@ -627,9 +297,7 @@ namespace ProjekPL_Gabungan
 
         private List<RiwayatStokItem> AmbilDataTerfilter()
         {
-            string keyword = "";
-            if (boxSearch != null && !IsPlaceholderSearch(boxSearch.Text))
-                keyword = boxSearch.Text.Trim().ToLower();
+            string keyword = (txtSearch.Text ?? "").Trim().ToLower();
 
             return daftarRiwayat.Where(r =>
                 (filterJenisAktif == "Semua" || r.KategoriFilter.Equals(filterJenisAktif, StringComparison.OrdinalIgnoreCase)) &&
@@ -643,9 +311,7 @@ namespace ProjekPL_Gabungan
 
         private void TampilkanDataTabel()
         {
-            if (gridRiwayat == null) return;
-
-            gridRiwayat.Rows.Clear();
+            dvgRiwayat.Rows.Clear();
             var hasilFilter = AmbilDataTerfilter();
             var dataHalaman = hasilFilter
                 .Skip((halamanAktif - 1) * DATA_PER_HALAMAN)
@@ -656,32 +322,25 @@ namespace ProjekPL_Gabungan
             {
                 string jumlahTeks = r.Perubahan > 0 ? $"+{r.Perubahan}" : r.Perubahan.ToString();
                 string stokTeks = $"{r.StokSebelum} → {r.StokSesudah}";
-                gridRiwayat.Rows.Add(r.Id, r.TanggalSingkat, r.NamaProduk, r.Jenis, jumlahTeks, stokTeks, r.Keterangan, "Detail");
+                dvgRiwayat.Rows.Add(r.Id, r.TanggalSingkat, r.NamaProduk, r.Jenis, jumlahTeks, stokTeks, r.Keterangan, "Detail");
             }
 
-            if (lblInfoCatatan != null)
-            {
-                int totalCatatan = Math.Max(86, 79 + hasilFilter.Count);
-                lblInfoCatatan.Text = $"Menampilkan {dataHalaman.Count} dari {totalCatatan} catatan";
-            }
+            int totalCatatan = Math.Max(86, 79 + hasilFilter.Count);
+            lblInfoRiwayat.Text = $"Menampilkan {dataHalaman.Count} dari {totalCatatan} catatan";
 
             PerbaruiTombolHalaman();
         }
 
         private void PerbaruiTombolHalaman()
         {
-            Button[] tombolHal = {
-                CariKontrol<Button>("btnPage1"),
-                CariKontrol<Button>("btnpage2", "btnPage2"),
-                CariKontrol<Button>("btnPage3")
-            };
-
-            for (int i = 0; i < tombolHal.Length; i++)
+            for (int i = 0; i < tombolHalaman.Length; i++)
             {
-                if (tombolHal[i] == null) continue;
+                var btn = tombolHalaman[i];
                 bool aktif = (i + 1) == halamanAktif;
-                tombolHal[i].BackColor = aktif ? Color.FromArgb(30, 58, 77) : Color.White;
-                tombolHal[i].ForeColor = aktif ? Color.White : Color.FromArgb(100, 116, 139);
+                btn.FillColor = aktif ? WarnaUtama : Color.White;
+                btn.BorderColor = aktif ? WarnaUtama : WarnaBorder;
+                btn.ForeColor = aktif ? Color.White : WarnaTeksAbu;
+                btn.Font = BuatFont(8.5F, aktif ? FontStyle.Bold : FontStyle.Regular);
             }
         }
 
@@ -695,39 +354,31 @@ namespace ProjekPL_Gabungan
             int hariIni = 8 + Math.Max(0, daftarRiwayat.Count - 7);
             int menipis = Math.Max(3, daftarRiwayat.Count(r => r.StokSesudah <= r.StokMinimum));
 
-            var c1 = CariKontrol<Label>("lblValCard1");
-            var c2 = CariKontrol<Label>("lblValCard2");
-            var c3 = CariKontrol<Label>("lblValCard3");
-            var c4 = CariKontrol<Label>("lblValCard4");
-
-            if (c1 != null) c1.Text = $"+{totalMasuk}";
-            if (c2 != null) c2.Text = $"-{totalKeluar}";
-            if (c3 != null) c3.Text = hariIni.ToString();
-            if (c4 != null) c4.Text = $"{menipis} produk";
+            lblValCard1.Text = $"+{totalMasuk}";
+            lblValCard2.Text = $"-{totalKeluar}";
+            lblValCard3.Text = hariIni.ToString();
+            lblValCard4.Text = $"{menipis} produk";
         }
 
-        private void SetTombolFilterAktif(Button tombolAktif, string filter)
+        private void SetTombolFilterAktif(Guna2Button tombolAktif, string filter)
         {
             filterJenisAktif = filter;
             halamanAktif = 1;
 
-            if (panelTabelContainer != null && gridRiwayat != null)
+            foreach (var btn in tombolFilterKategori)
             {
-                var tombolFilter = panelTabelContainer.Controls.OfType<Button>()
-                    .Where(b => b.Top < gridRiwayat.Top && !b.Text.Contains("hari") && !b.Text.Contains("waktu"))
-                    .ToList();
-
-                foreach (var btn in tombolFilter)
-                {
-                    btn.BackColor = Color.White;
-                    btn.ForeColor = Color.FromArgb(100, 116, 139);
-                }
+                btn.FillColor = Color.White;
+                btn.BorderColor = WarnaBorder;
+                btn.ForeColor = WarnaTeksAbu;
+                btn.Font = BuatFont(8.5F, FontStyle.Regular);
             }
 
             if (tombolAktif != null)
             {
-                tombolAktif.BackColor = Color.FromArgb(30, 58, 77);
+                tombolAktif.FillColor = WarnaUtama;
+                tombolAktif.BorderColor = WarnaUtama;
                 tombolAktif.ForeColor = Color.White;
+                tombolAktif.Font = BuatFont(8.5F, FontStyle.Bold);
             }
 
             TampilkanDataTabel();
@@ -738,66 +389,45 @@ namespace ProjekPL_Gabungan
             if (item == null) return;
             itemTerpilih = item;
 
-            var lblId = CariKontrol<Label>("lblDetailId");
-            if (lblId != null) lblId.Text = item.Id;
+            lbldetailID.Text = item.Id;
+            lblDetailWaktu.Text = $"Waktu: {item.WaktuLengkap}";
+            lblDetailPetugas.Text = $"Petugas: {item.Petugas}";
+            lblNamaproduk.Text = item.NamaProduk;
+            lblDetailKategori.Text = $"{item.Kategori} • {item.Satuan}";
 
-            var lblWaktu = CariKontrol<Label>("lblDetailWaktu");
-            if (lblWaktu != null) lblWaktu.Text = $"Waktu: {item.WaktuLengkap}";
+            bool masuk = item.Jenis == "Masuk";
+            Color badgeBg = masuk ? Color.FromArgb(209, 250, 229) : Color.FromArgb(254, 226, 226);
+            Color badgeFg = masuk ? Color.FromArgb(21, 128, 61) : Color.FromArgb(185, 28, 28);
+            lblDetailJenis.Text = masuk ? "↓ Masuk" : "↑ Keluar";
+            lblDetailJenis.FillColor = badgeBg;
+            lblDetailJenis.HoverState.FillColor = badgeBg;
+            lblDetailJenis.PressedColor = badgeBg;
+            lblDetailJenis.ForeColor = badgeFg;
 
-            var lblPetugas = CariKontrol<Label>("lblDetailPetugas");
-            if (lblPetugas != null) lblPetugas.Text = $"Petugas: {item.Petugas}";
+            lblDetailstokSebelum.Text = item.StokSebelum.ToString();
 
-            var lblNama = CariKontrol<Label>("lblDetailNamaProduk");
-            if (lblNama != null) lblNama.Text = item.NamaProduk;
+            lblDeyailPerubahanVal.Text = item.Perubahan > 0 ? $"+{item.Perubahan}" : item.Perubahan.ToString();
+            lblDeyailPerubahanVal.ForeColor = item.Perubahan > 0
+                ? Color.FromArgb(21, 128, 61)
+                : Color.FromArgb(185, 28, 28);
 
-            var lblKat = CariKontrol<Label>("lblDetailKategori");
-            if (lblKat != null) lblKat.Text = $"{item.Kategori} • {item.Satuan}";
+            lblDetailStokSesudah.Text = item.StokSesudah.ToString();
+            lblDetailreferensi.Text = item.Referensi;
+            lblDetailCatatan.Text = item.CatatanDetail;
 
-            var lblJenis = CariKontrol<Label>("lblDetailJenis");
-            if (lblJenis != null)
-            {
-                bool masuk = item.Jenis == "Masuk";
-                lblJenis.Text = masuk ? "↓ Masuk" : "↑ Keluar";
-                lblJenis.BackColor = masuk ? Color.FromArgb(209, 250, 229) : Color.FromArgb(254, 226, 226);
-                lblJenis.ForeColor = masuk ? Color.FromArgb(21, 128, 61) : Color.FromArgb(185, 28, 28);
-            }
-
-            var lblSebelum = CariKontrol<Label>("lblDetailStokSebelum");
-            if (lblSebelum != null) lblSebelum.Text = item.StokSebelum.ToString();
-
-            var lblPerubahan = CariKontrol<Label>("lblDetailPerubahanVal");
-            if (lblPerubahan != null)
-            {
-                lblPerubahan.Text = item.Perubahan > 0 ? $"+{item.Perubahan}" : item.Perubahan.ToString();
-                lblPerubahan.ForeColor = item.Perubahan > 0 ? Color.FromArgb(21, 128, 61) : Color.FromArgb(185, 28, 28);
-            }
-
-            var lblSesudah = CariKontrol<Label>("lblDetailStokSesudah");
-            if (lblSesudah != null) lblSesudah.Text = item.StokSesudah.ToString();
-
-            var lblRef = CariKontrol<Label>("lblDetailReferensi", "lblDetailreferensi");
-            if (lblRef != null) lblRef.Text = item.Referensi;
-
-            var lblCat = CariKontrol<Label>("lblDetailCatatan");
-            if (lblCat != null) lblCat.Text = item.CatatanDetail;
-
-            var lblStokMin = CariKontrol<Label>("lblInfoStokMin");
-            if (lblStokMin != null)
-            {
-                if (item.StokSesudah <= 0)
-                    lblStokMin.Text = $"Stok minimum {item.StokMinimum}. Stok habis, segera restock!";
-                else if (item.StokSesudah <= item.StokMinimum)
-                    lblStokMin.Text = $"Stok minimum {item.StokMinimum}. Stok mulai menipis!";
-                else
-                    lblStokMin.Text = $"Stok minimum {item.StokMinimum}. Stok masih aman.";
-            }
+            if (item.StokSesudah <= 0)
+                lblInfoStokMin.Text = $"Stok minimum {item.StokMinimum}. Stok habis, segera restock!";
+            else if (item.StokSesudah <= item.StokMinimum)
+                lblInfoStokMin.Text = $"Stok minimum {item.StokMinimum}. Stok mulai menipis!";
+            else
+                lblInfoStokMin.Text = $"Stok minimum {item.StokMinimum}. Stok masih aman.";
         }
 
         private void GridRiwayat_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
 
-            string idTerpilih = gridRiwayat.Rows[e.RowIndex].Cells[0].Value?.ToString();
+            string idTerpilih = dvgRiwayat.Rows[e.RowIndex].Cells[0].Value?.ToString();
             var item = daftarRiwayat.FirstOrDefault(r => r.Id == idTerpilih);
             if (item != null)
             {
@@ -809,7 +439,7 @@ namespace ProjekPL_Gabungan
         {
             if (e.RowIndex < 0) return;
 
-            string idRow = gridRiwayat.Rows[e.RowIndex].Cells[0].Value?.ToString();
+            string idRow = dvgRiwayat.Rows[e.RowIndex].Cells[0].Value?.ToString();
             var item = daftarRiwayat.FirstOrDefault(r => r.Id == idRow);
             if (item == null) return;
 
@@ -819,10 +449,14 @@ namespace ProjekPL_Gabungan
                 Rectangle topRect = new Rectangle(e.CellBounds.Left + 6, e.CellBounds.Top + 7, e.CellBounds.Width - 10, 19);
                 Rectangle botRect = new Rectangle(e.CellBounds.Left + 6, e.CellBounds.Top + 26, e.CellBounds.Width - 10, 18);
 
-                TextRenderer.DrawText(e.Graphics, item.TanggalSingkat, new Font("Segoe UI", 9F, FontStyle.Regular),
-                    topRect, Color.FromArgb(30, 41, 59), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
-                TextRenderer.DrawText(e.Graphics, item.Jam, new Font("Segoe UI", 8F, FontStyle.Regular),
-                    botRect, Color.FromArgb(148, 163, 184), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                using (Font fTop = BuatFont(8.5F, FontStyle.Regular))
+                using (Font fBot = BuatFont(7.8F, FontStyle.Regular))
+                {
+                    TextRenderer.DrawText(e.Graphics, item.TanggalSingkat, fTop,
+                        topRect, WarnaTeksGelap, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                    TextRenderer.DrawText(e.Graphics, item.Jam, fBot,
+                        botRect, Color.FromArgb(148, 163, 184), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                }
 
                 e.Handled = true;
             }
@@ -842,14 +476,17 @@ namespace ProjekPL_Gabungan
                     e.Graphics.FillPath(bg, path);
                 }
 
-                TextRenderer.DrawText(e.Graphics, "☕", new Font("Segoe UI Emoji", 9.5F, FontStyle.Regular),
-                    iconRect, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                using (Font fEmoji = new Font("Segoe UI Emoji", 9.5F, FontStyle.Regular))
+                {
+                    TextRenderer.DrawText(e.Graphics, "☕", fEmoji,
+                        iconRect, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                }
 
                 Rectangle textRect = new Rectangle(iconX + iconSize + 10, e.CellBounds.Top,
                     Math.Max(20, e.CellBounds.Width - (iconSize + 20)), e.CellBounds.Height);
 
                 TextRenderer.DrawText(e.Graphics, item.NamaProduk, e.CellStyle.Font,
-                    textRect, Color.FromArgb(30, 41, 59), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                    textRect, WarnaTeksGelap, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
 
                 e.Handled = true;
             }
@@ -876,8 +513,11 @@ namespace ProjekPL_Gabungan
                     e.Graphics.FillPath(b, path);
                 }
 
-                TextRenderer.DrawText(e.Graphics, teksBadge, new Font("Segoe UI", 8F, FontStyle.Bold),
-                    badgeRect, fgBadge, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                using (Font fBadge = BuatFont(7.8F, FontStyle.Bold))
+                {
+                    TextRenderer.DrawText(e.Graphics, teksBadge, fBadge,
+                        badgeRect, fgBadge, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                }
 
                 e.Handled = true;
             }
@@ -888,8 +528,11 @@ namespace ProjekPL_Gabungan
                 Color fgColor = masuk ? Color.FromArgb(21, 128, 61) : Color.FromArgb(185, 28, 28);
                 string teksJumlah = masuk ? $"+{item.Perubahan}" : item.Perubahan.ToString();
 
-                TextRenderer.DrawText(e.Graphics, teksJumlah, new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                    e.CellBounds, fgColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                using (Font fJumlah = BuatFont(9F, FontStyle.Bold))
+                {
+                    TextRenderer.DrawText(e.Graphics, teksJumlah, fJumlah,
+                        e.CellBounds, fgColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                }
 
                 e.Handled = true;
             }
@@ -899,15 +542,17 @@ namespace ProjekPL_Gabungan
                 string teksSebelum = $"{item.StokSebelum} → ";
                 string teksSesudah = item.StokSesudah.ToString();
 
-                Font fontNormal = new Font("Segoe UI", 9F, FontStyle.Regular);
-                Font fontBold = new Font("Segoe UI", 9F, FontStyle.Bold);
-                Size szSebelum = TextRenderer.MeasureText(teksSebelum, fontNormal);
+                using (Font fontNormal = BuatFont(8.5F, FontStyle.Regular))
+                using (Font fontBold = BuatFont(8.5F, FontStyle.Bold))
+                {
+                    Size szSebelum = TextRenderer.MeasureText(teksSebelum, fontNormal);
 
-                Rectangle rectSebelum = new Rectangle(e.CellBounds.Left + 6, e.CellBounds.Top, szSebelum.Width, e.CellBounds.Height);
-                Rectangle rectSesudah = new Rectangle(rectSebelum.Right - 4, e.CellBounds.Top, e.CellBounds.Width - szSebelum.Width, e.CellBounds.Height);
+                    Rectangle rectSebelum = new Rectangle(e.CellBounds.Left + 6, e.CellBounds.Top, szSebelum.Width, e.CellBounds.Height);
+                    Rectangle rectSesudah = new Rectangle(rectSebelum.Right - 4, e.CellBounds.Top, e.CellBounds.Width - szSebelum.Width, e.CellBounds.Height);
 
-                TextRenderer.DrawText(e.Graphics, teksSebelum, fontNormal, rectSebelum, Color.FromArgb(100, 116, 139), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
-                TextRenderer.DrawText(e.Graphics, teksSesudah, fontBold, rectSesudah, Color.FromArgb(30, 41, 59), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                    TextRenderer.DrawText(e.Graphics, teksSebelum, fontNormal, rectSebelum, WarnaTeksAbu, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                    TextRenderer.DrawText(e.Graphics, teksSesudah, fontBold, rectSesudah, WarnaTeksGelap, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                }
 
                 e.Handled = true;
             }
@@ -923,7 +568,7 @@ namespace ProjekPL_Gabungan
 
                 using (GraphicsPath path = BuatRoundedRect(boxRect, 7))
                 using (SolidBrush bg = new SolidBrush(Color.White))
-                using (Pen border = new Pen(Color.FromArgb(203, 213, 225), 1.3f))
+                using (Pen border = new Pen(WarnaBorder, 1.3f))
                 {
                     e.Graphics.FillPath(bg, path);
                     e.Graphics.DrawPath(border, path);
@@ -931,7 +576,7 @@ namespace ProjekPL_Gabungan
 
                 int cx = boxX + boxSize / 2;
                 int cy = boxY + boxSize / 2;
-                using (Pen eyePen = new Pen(Color.FromArgb(71, 85, 105), 1.5f))
+                using (Pen eyePen = new Pen(WarnaUtama, 1.5f))
                 {
                     e.Graphics.DrawArc(eyePen, cx - 7, cy - 5, 14, 10, 0, 180);
                     e.Graphics.DrawArc(eyePen, cx - 7, cy - 5, 14, 10, 180, 180);
@@ -959,34 +604,96 @@ namespace ProjekPL_Gabungan
             using (Form dialog = new Form())
             {
                 dialog.Text = "Catat Barang Masuk";
-                dialog.Size = new Size(380, 320);
+                dialog.Size = new Size(400, 350);
                 dialog.StartPosition = FormStartPosition.CenterParent;
                 dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
                 dialog.MaximizeBox = false;
                 dialog.MinimizeBox = false;
-                dialog.BackColor = Color.White;
+                dialog.BackColor = Color.FromArgb(244, 247, 248);
 
-                Label lbl1 = new Label { Text = "Pilih Produk:", Left = 20, Top = 20, AutoSize = true };
-                ComboBox cmbProduk = new ComboBox { Left = 20, Top = 44, Width = 320, DropDownStyle = ComboBoxStyle.DropDownList };
+                Guna2HtmlLabel lbl1 = new Guna2HtmlLabel
+                {
+                    Text = "Pilih Produk:",
+                    Left = 24,
+                    Top = 20,
+                    Font = BuatFont(9.5F, FontStyle.Bold),
+                    ForeColor = WarnaUtama,
+                    BackColor = Color.Transparent
+                };
+
+                Guna2ComboBox cmbProduk = new Guna2ComboBox
+                {
+                    Left = 24,
+                    Top = 46,
+                    Width = 336,
+                    Height = 36,
+                    BorderColor = WarnaUtama,
+                    BorderRadius = 6,
+                    FillColor = Color.White,
+                    Font = BuatFont(9F),
+                    ForeColor = WarnaUtama,
+                    DropDownStyle = ComboBoxStyle.DropDownList
+                };
                 cmbProduk.Items.AddRange(new object[] { "Caffe Latte", "Chai Tea Latte", "Italian Affogato", "Dalgona Coffee", "Cappuccino", "Croissant", "Matcha Latte" });
                 cmbProduk.SelectedIndex = 0;
 
-                Label lbl2 = new Label { Text = "Jumlah Masuk:", Left = 20, Top = 82, AutoSize = true };
-                NumericUpDown numJumlah = new NumericUpDown { Left = 20, Top = 106, Width = 320, Minimum = 1, Maximum = 1000, Value = 10 };
+                Guna2HtmlLabel lbl2 = new Guna2HtmlLabel
+                {
+                    Text = "Jumlah Masuk:",
+                    Left = 24,
+                    Top = 94,
+                    Font = BuatFont(9.5F, FontStyle.Bold),
+                    ForeColor = WarnaUtama,
+                    BackColor = Color.Transparent
+                };
 
-                Label lbl3 = new Label { Text = "Keterangan / Referensi:", Left = 20, Top = 144, AutoSize = true };
-                TextBox txtKet = new TextBox { Left = 20, Top = 168, Width = 320, Text = "Restock supplier" };
+                NumericUpDown numJumlah = new NumericUpDown
+                {
+                    Left = 24,
+                    Top = 120,
+                    Width = 336,
+                    Minimum = 1,
+                    Maximum = 1000,
+                    Value = 10,
+                    Font = BuatFont(9.5F)
+                };
 
-                Button btnSimpan = new Button
+                Guna2HtmlLabel lbl3 = new Guna2HtmlLabel
+                {
+                    Text = "Keterangan / Referensi:",
+                    Left = 24,
+                    Top = 160,
+                    Font = BuatFont(9.5F, FontStyle.Bold),
+                    ForeColor = WarnaUtama,
+                    BackColor = Color.Transparent
+                };
+
+                Guna2TextBox txtKet = new Guna2TextBox
+                {
+                    Left = 24,
+                    Top = 186,
+                    Width = 336,
+                    Height = 36,
+                    BorderColor = WarnaUtama,
+                    BorderRadius = 6,
+                    FillColor = Color.White,
+                    Font = BuatFont(9F),
+                    ForeColor = WarnaUtama,
+                    Text = "Restock supplier"
+                };
+
+                Guna2Button btnSimpan = new Guna2Button
                 {
                     Text = "Simpan Stok Masuk",
                     Left = 180,
-                    Top = 218,
-                    Width = 160,
-                    Height = 36,
-                    BackColor = Color.FromArgb(30, 58, 77),
+                    Top = 244,
+                    Width = 180,
+                    Height = 40,
+                    BorderRadius = 10,
+                    FillColor = WarnaUtama,
                     ForeColor = Color.White,
-                    FlatStyle = FlatStyle.Flat,
+                    Font = BuatFont(9.5F, FontStyle.Bold),
+                    Cursor = Cursors.Hand,
                     DialogResult = DialogResult.OK
                 };
 
@@ -1069,12 +776,16 @@ namespace ProjekPL_Gabungan
             }
         }
 
+        private void btnClose_Click(object sender, EventArgs e)
+        {
+            FormLogin.Keluar();
+        }
+
         private void lblDetailJenis_Click(object sender, EventArgs e) { }
         private void lblDetailreferensi_Click(object sender, EventArgs e) { }
         private void btnExportLaporan_Click(object sender, EventArgs e) { BtnExportLaporan_Click(sender, e); }
         private void label6_Click(object sender, EventArgs e) { }
         private void lblPageTitle_Click(object sender, EventArgs e) { }
-        private void pictureBox1_Click(object sender, EventArgs e) { }
         private void btnRiwayatStok_Click(object sender, EventArgs e) { }
 
         private void btnCatatBarangKeluar_Click(object sender, EventArgs e)
