@@ -4,7 +4,7 @@ BEGIN TRANSACTION;
 
 INSERT INTO users (id_user, nama_lengkap, username, password, role, status, image, date_register) VALUES
 (1, 'Budi Santoso', 'admin', 'admin123', 'Admin', 'Aktif', NULL, '2026-12-01 08:00:00'),
-(2, 'Siti Rahmawati', 'kasir1', 'kasir123', 'Cashier', 'Aktif', NULL, '2026-12-01 08:15:00');
+(2, 'Siti Rahmawati', 'kasir', 'kasir123', 'Cashier', 'Aktif', NULL, '2026-12-01 08:15:00');
 
 INSERT INTO kategori_menu (id_kategori, nama_kategori, keterangan) VALUES
 (1, 'Coffee', 'Minuman kopi klasik dan espresso-based'),
