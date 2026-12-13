@@ -3,11 +3,16 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using Guna.UI2.WinForms;
+using ProjekPL_Gabungan.Models;
+using ProjekPL_Gabungan.Services;
+using ProjekPL_Gabungan.Utils;
 
 namespace ProjekPL_Gabungan
 {
     public partial class FormDashboard : Form
     {
+        private readonly DashboardService _dashboardService = new DashboardService();
+
         public FormDashboard()
         {
             InitializeComponent();
@@ -15,107 +20,128 @@ namespace ProjekPL_Gabungan
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.None;
 
-            guna2Button5.Click += (s, e) => FormLogin.Buka(this, new FormRiwayatStok());
-            guna2Button6.Click += (s, e) => FormLogin.Buka(this, new FormTambahProduk());
+            HubungkanEvent();
         }
 
-        private void Form1_Load(object sender, EventArgs e)
+        private void HubungkanEvent()
         {
+            btnNavRiwayatStok.Click += btnNavRiwayatStok_Click;
+            btnNavTambahProduk.Click += btnNavTambahProduk_Click;
+
+            btnAksiTambahKopi.Click += btnNavTambahProduk_Click;
+            lblAksiTambahKopi.Click += btnNavTambahProduk_Click;
+            picAksiTambahKopi.Click += btnNavTambahProduk_Click;
+
+            btnAksiTambahProduk.Click += btnNavTambahProduk_Click;
+            lblAksiTambahProduk.Click += btnNavTambahProduk_Click;
+            picAksiTambahProduk.Click += btnNavTambahProduk_Click;
+
+            btnAksiKelolaKasir.Click += btnNavTambahKasir_Click;
+            lblAksiKelolaKasir.Click += btnNavTambahKasir_Click;
+            picAksiKelolaKasir.Click += btnNavTambahKasir_Click;
+
+            btnAksiLihatLaporan.Click += btnNavRiwayatStok_Click;
+            lblAksiLihatLaporan.Click += btnNavRiwayatStok_Click;
+            picAksiLihatLaporan.Click += btnNavRiwayatStok_Click;
+
+            this.Activated += FormDashboard_Activated;
         }
 
-        // --- Event handler bawaan desain (dipertahankan agar tidak error) ---
-        private void label20_Click(object sender, EventArgs e)
+        private void FormDashboard_Load(object sender, EventArgs e)
         {
+            AturTampilanTabel();
+            MuatDataDashboard();
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private void FormDashboard_Activated(object sender, EventArgs e)
         {
+            MuatDataDashboard();
         }
 
-        private void panel17_Paint(object sender, PaintEventArgs e)
+        private void AturTampilanTabel()
         {
+            UiTheme.StyleGrid(dgvPeringatanStok, 34);
+            dgvPeringatanStok.AllowUserToAddRows = false;
+            dgvPeringatanStok.AllowUserToDeleteRows = false;
+            dgvPeringatanStok.ReadOnly = true;
+            dgvPeringatanStok.RowHeadersVisible = false;
+
+            UiTheme.StyleGrid(dgvPesananTerbaru, 34);
+            dgvPesananTerbaru.AllowUserToAddRows = false;
+            dgvPesananTerbaru.AllowUserToDeleteRows = false;
+            dgvPesananTerbaru.ReadOnly = true;
+            dgvPesananTerbaru.RowHeadersVisible = false;
         }
 
-        private void label37_Click(object sender, EventArgs e)
+        private void MuatDataDashboard()
         {
+            ServiceResult<DashboardSummary> res = _dashboardService.GetDashboardSummary(10);
+            if (!res.Sukses || res.Data == null)
+            {
+                MessageBox.Show(res.Pesan, "Error Dashboard", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            DashboardSummary summary = res.Data;
+            lblNilaiTotalCustomer.Text = summary.TotalCustomer.ToString();
+            lblNilaiIncomeHariIni.Text = UiHelper.FormatRupiah(summary.IncomeHariIni);
+            lblNilaiTotalIncome.Text = UiHelper.FormatRupiah(summary.TotalIncome);
+            lblNilaiTotalPesanan.Text = summary.TotalPesanan.ToString();
+
+            dgvPeringatanStok.Rows.Clear();
+            foreach (Models.Menu m in summary.PeringatanStok)
+            {
+                dgvPeringatanStok.Rows.Add(m.KodeMenu, m.NamaMenu, m.Stok, m.Status);
+            }
+
+            dgvPesananTerbaru.Rows.Clear();
+            foreach (Transaksi t in summary.RecentOrders)
+            {
+                dgvPesananTerbaru.Rows.Add(
+                    t.NoFaktur,
+                    string.IsNullOrWhiteSpace(t.NamaPelanggan) ? "Umum" : t.NamaPelanggan,
+                    UiHelper.FormatRupiah(t.TotalHarga),
+                    t.StatusTransaksi);
+            }
         }
 
-        private void panel14_Paint(object sender, PaintEventArgs e)
-        {
-        }
-
-        private void pictureBox8_Click(object sender, EventArgs e)
-        {
-        }
-
-        private void btnProduk_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void guna2Button1_Click(object sender, EventArgs e)
+        private void btnTutup_Click(object sender, EventArgs e)
         {
             FormLogin.Keluar();
         }
 
-        private void guna2Button3_Click(object sender, EventArgs e)
+        private void btnLogout_Click(object sender, EventArgs e)
         {
-            FormLogin.Buka(this, FormLogin.Instance);
+            if (MessageBox.Show("Kembali ke halaman login?", "Konfirmasi Logout",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                FormLogin.Logout(this);
+            }
         }
 
-        private void guna2Button2_Click(object sender, EventArgs e)
+        private void btnNavDashboard_Click(object sender, EventArgs e)
         {
-
+            MuatDataDashboard();
         }
 
-        private void guna2Panel2_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
-        private void guna2Panel4_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
-        private void guna2Panel3_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
-        private void guna2Panel1_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
-        private void guna2Panel5_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
-        private void guna2Panel6_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
-        private void guna2HtmlLabel4_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void guna2PictureBox4_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void guna2Button4_Click(object sender, EventArgs e)
+        private void btnNavTambahKasir_Click(object sender, EventArgs e)
         {
             FormLogin.Buka(this, new FormTambahKasir());
         }
 
+        private void btnNavTambahProduk_Click(object sender, EventArgs e)
+        {
+            FormLogin.Buka(this, new FormTambahProduk());
+        }
+
+        private void btnNavRiwayatStok_Click(object sender, EventArgs e)
+        {
+            FormLogin.Buka(this, new FormRiwayatStok());
+        }
+
         private void FormDashboard_FormClosed(object sender, FormClosedEventArgs e)
         {
-            if (!FormLogin.SedangBerpindah && !FormLogin.SedangKeluar) FormLogin.Instance.Show();
+            if (!FormLogin.SedangBerpindah && !FormLogin.SedangKeluar) FormLogin.Keluar();
         }
     }
 
@@ -156,8 +182,8 @@ namespace ProjekPL_Gabungan
 
         internal static void LoadLogo(PictureBox target)
         {
-            string logo = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "caffeku.png");
-            if (System.IO.File.Exists(logo)) target.Image = Image.FromFile(logo);
+            Image logo = UiHelper.LoadImageSafe("Assets/caffeku.png");
+            if (logo != null) target.Image = logo;
         }
     }
 }

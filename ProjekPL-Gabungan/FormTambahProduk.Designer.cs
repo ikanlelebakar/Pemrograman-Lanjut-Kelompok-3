@@ -45,21 +45,21 @@
             this.txtSearch = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblTanggal = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.picNotif = new Guna.UI2.WinForms.Guna2PictureBox();
-            this.panel1 = new Guna.UI2.WinForms.Guna2Panel();
-            this.piccard1 = new Guna.UI2.WinForms.Guna2PictureBox();
-            this.lblValCard1 = new Guna.UI2.WinForms.Guna2HtmlLabel();
+            this.pnlKartuTotalProduk = new Guna.UI2.WinForms.Guna2Panel();
+            this.picKartuTotalProduk = new Guna.UI2.WinForms.Guna2PictureBox();
+            this.lblNilaiTotalProduk = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.lblTotalProduk = new Guna.UI2.WinForms.Guna2HtmlLabel();
-            this.pnlCard2 = new Guna.UI2.WinForms.Guna2Panel();
-            this.picCard2 = new Guna.UI2.WinForms.Guna2PictureBox();
-            this.lblValCard2 = new Guna.UI2.WinForms.Guna2HtmlLabel();
+            this.pnlKartuTersedia = new Guna.UI2.WinForms.Guna2Panel();
+            this.picKartuTersedia = new Guna.UI2.WinForms.Guna2PictureBox();
+            this.lblNilaiTersedia = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.lblTersedia = new Guna.UI2.WinForms.Guna2HtmlLabel();
-            this.pnlCard3 = new Guna.UI2.WinForms.Guna2Panel();
-            this.picCard3 = new Guna.UI2.WinForms.Guna2PictureBox();
-            this.lblValCard3 = new Guna.UI2.WinForms.Guna2HtmlLabel();
+            this.pnlKartuMenipis = new Guna.UI2.WinForms.Guna2Panel();
+            this.picKartuMenipis = new Guna.UI2.WinForms.Guna2PictureBox();
+            this.lblNilaiMenipis = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.lblMenipis = new Guna.UI2.WinForms.Guna2HtmlLabel();
-            this.pnlCard4 = new Guna.UI2.WinForms.Guna2Panel();
-            this.picCard4 = new Guna.UI2.WinForms.Guna2PictureBox();
-            this.lblValCard4 = new Guna.UI2.WinForms.Guna2HtmlLabel();
+            this.pnlKartuHabis = new Guna.UI2.WinForms.Guna2Panel();
+            this.picKartuHabis = new Guna.UI2.WinForms.Guna2PictureBox();
+            this.lblNilaiHabis = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.lblHabis = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.pnlFormProduk = new Guna.UI2.WinForms.Guna2Panel();
             this.btnBersihkan = new Guna.UI2.WinForms.Guna2Button();
@@ -85,19 +85,19 @@
             this.txtIdProduk = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblIdProduk = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.btnImportGambar = new Guna.UI2.WinForms.Guna2Button();
-            this.panel2 = new Guna.UI2.WinForms.Guna2Panel();
+            this.pnlDropzoneGambar = new Guna.UI2.WinForms.Guna2Panel();
             this.lblJpg = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.lblSeretGambar = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.lblFormTitle = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.pnlDataProduk = new Guna.UI2.WinForms.Guna2Panel();
-            this.btnNextProduk = new Guna.UI2.WinForms.Guna2Button();
-            this.btnPage3 = new Guna.UI2.WinForms.Guna2Button();
-            this.btnpage2 = new Guna.UI2.WinForms.Guna2Button();
-            this.btnPage1 = new Guna.UI2.WinForms.Guna2Button();
-            this.btnPrefProduk = new Guna.UI2.WinForms.Guna2Button();
+            this.btnHalamanSelanjutnya = new Guna.UI2.WinForms.Guna2Button();
+            this.btnHalaman3 = new Guna.UI2.WinForms.Guna2Button();
+            this.btnHalaman2 = new Guna.UI2.WinForms.Guna2Button();
+            this.btnHalaman1 = new Guna.UI2.WinForms.Guna2Button();
+            this.btnHalamanSebelumnya = new Guna.UI2.WinForms.Guna2Button();
             this.lblInfoProduk = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.dgvProduk = new Guna.UI2.WinForms.Guna2DataGridView();
-            this.colID = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colKodeProduk = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colProduk = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colKategori = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colHarga = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -113,16 +113,16 @@
             this.pnlSidebar.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picLogo)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.picNotif)).BeginInit();
-            this.panel1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.piccard1)).BeginInit();
-            this.pnlCard2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.picCard2)).BeginInit();
-            this.pnlCard3.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.picCard3)).BeginInit();
-            this.pnlCard4.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.picCard4)).BeginInit();
+            this.pnlKartuTotalProduk.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picKartuTotalProduk)).BeginInit();
+            this.pnlKartuTersedia.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picKartuTersedia)).BeginInit();
+            this.pnlKartuMenipis.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picKartuMenipis)).BeginInit();
+            this.pnlKartuHabis.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picKartuHabis)).BeginInit();
             this.pnlFormProduk.SuspendLayout();
-            this.panel2.SuspendLayout();
+            this.pnlDropzoneGambar.SuspendLayout();
             this.pnlDataProduk.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvProduk)).BeginInit();
             this.SuspendLayout();
@@ -140,7 +140,6 @@
             this.pnlSidebar.Name = "pnlSidebar";
             this.pnlSidebar.Size = new System.Drawing.Size(237, 768);
             this.pnlSidebar.TabIndex = 0;
-            this.pnlSidebar.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlSidebar_Paint);
             // 
             // btnRiwayatStok
             // 
@@ -181,12 +180,11 @@
             this.btnTambahProduk.ImageAlign = System.Windows.Forms.HorizontalAlignment.Left;
             this.btnTambahProduk.Location = new System.Drawing.Point(20, 355);
             this.btnTambahProduk.Name = "btnTambahProduk";
-            this.btnTambahProduk.Size = new System.Drawing.Size(198, 45);
+            this.btnTambahProduk.Size = new System.Drawing.Size(200, 45);
             this.btnTambahProduk.TabIndex = 4;
             this.btnTambahProduk.Text = "Tambah Produk";
             this.btnTambahProduk.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
             this.btnTambahProduk.UseTransparentBackground = true;
-            this.btnTambahProduk.Click += new System.EventHandler(this.btnTambahProduk_Click);
             // 
             // btnAddKasir
             // 
@@ -206,7 +204,7 @@
             this.btnAddKasir.Name = "btnAddKasir";
             this.btnAddKasir.Size = new System.Drawing.Size(180, 45);
             this.btnAddKasir.TabIndex = 3;
-            this.btnAddKasir.Text = "Add Kasir";
+            this.btnAddKasir.Text = "Tambah Kasir";
             this.btnAddKasir.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
             this.btnAddKasir.UseTransparentBackground = true;
             // 
@@ -357,41 +355,41 @@
             this.picNotif.TabStop = false;
             this.picNotif.UseTransparentBackground = true;
             // 
-            // panel1
+            // pnlKartuTotalProduk
             // 
-            this.panel1.BorderRadius = 16;
-            this.panel1.Controls.Add(this.piccard1);
-            this.panel1.Controls.Add(this.lblValCard1);
-            this.panel1.Controls.Add(this.lblTotalProduk);
-            this.panel1.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(185)))), ((int)(((byte)(207)))), ((int)(((byte)(219)))));
-            this.panel1.Location = new System.Drawing.Point(268, 82);
-            this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(254, 70);
-            this.panel1.TabIndex = 7;
+            this.pnlKartuTotalProduk.BorderRadius = 16;
+            this.pnlKartuTotalProduk.Controls.Add(this.picKartuTotalProduk);
+            this.pnlKartuTotalProduk.Controls.Add(this.lblNilaiTotalProduk);
+            this.pnlKartuTotalProduk.Controls.Add(this.lblTotalProduk);
+            this.pnlKartuTotalProduk.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(185)))), ((int)(((byte)(207)))), ((int)(((byte)(219)))));
+            this.pnlKartuTotalProduk.Location = new System.Drawing.Point(268, 82);
+            this.pnlKartuTotalProduk.Name = "pnlKartuTotalProduk";
+            this.pnlKartuTotalProduk.Size = new System.Drawing.Size(254, 70);
+            this.pnlKartuTotalProduk.TabIndex = 7;
             // 
-            // piccard1
+            // picKartuTotalProduk
             // 
-            this.piccard1.BackColor = System.Drawing.Color.Transparent;
-            this.piccard1.Image = global::ProjekPL_Gabungan.Properties.Resources.total_produk;
-            this.piccard1.ImageRotate = 0F;
-            this.piccard1.Location = new System.Drawing.Point(18, 17);
-            this.piccard1.Name = "piccard1";
-            this.piccard1.Size = new System.Drawing.Size(36, 36);
-            this.piccard1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.piccard1.TabIndex = 2;
-            this.piccard1.TabStop = false;
-            this.piccard1.UseTransparentBackground = true;
+            this.picKartuTotalProduk.BackColor = System.Drawing.Color.Transparent;
+            this.picKartuTotalProduk.Image = global::ProjekPL_Gabungan.Properties.Resources.total_produk;
+            this.picKartuTotalProduk.ImageRotate = 0F;
+            this.picKartuTotalProduk.Location = new System.Drawing.Point(18, 17);
+            this.picKartuTotalProduk.Name = "picKartuTotalProduk";
+            this.picKartuTotalProduk.Size = new System.Drawing.Size(36, 36);
+            this.picKartuTotalProduk.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picKartuTotalProduk.TabIndex = 2;
+            this.picKartuTotalProduk.TabStop = false;
+            this.picKartuTotalProduk.UseTransparentBackground = true;
             // 
-            // lblValCard1
+            // lblNilaiTotalProduk
             // 
-            this.lblValCard1.BackColor = System.Drawing.Color.Transparent;
-            this.lblValCard1.Font = new System.Drawing.Font("Poppins ExtraBold", 13.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblValCard1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
-            this.lblValCard1.Location = new System.Drawing.Point(66, 32);
-            this.lblValCard1.Name = "lblValCard1";
-            this.lblValCard1.Size = new System.Drawing.Size(42, 36);
-            this.lblValCard1.TabIndex = 1;
-            this.lblValCard1.Text = "+ 36";
+            this.lblNilaiTotalProduk.BackColor = System.Drawing.Color.Transparent;
+            this.lblNilaiTotalProduk.Font = new System.Drawing.Font("Poppins ExtraBold", 13.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNilaiTotalProduk.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
+            this.lblNilaiTotalProduk.Location = new System.Drawing.Point(66, 32);
+            this.lblNilaiTotalProduk.Name = "lblNilaiTotalProduk";
+            this.lblNilaiTotalProduk.Size = new System.Drawing.Size(42, 36);
+            this.lblNilaiTotalProduk.TabIndex = 1;
+            this.lblNilaiTotalProduk.Text = "+ 36";
             // 
             // lblTotalProduk
             // 
@@ -403,43 +401,42 @@
             this.lblTotalProduk.Size = new System.Drawing.Size(87, 25);
             this.lblTotalProduk.TabIndex = 0;
             this.lblTotalProduk.Text = "Total Produk";
-            this.lblTotalProduk.Click += new System.EventHandler(this.lblTotalProduk_Click);
             // 
-            // pnlCard2
+            // pnlKartuTersedia
             // 
-            this.pnlCard2.BorderRadius = 16;
-            this.pnlCard2.Controls.Add(this.picCard2);
-            this.pnlCard2.Controls.Add(this.lblValCard2);
-            this.pnlCard2.Controls.Add(this.lblTersedia);
-            this.pnlCard2.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(168)))), ((int)(((byte)(216)))), ((int)(((byte)(181)))));
-            this.pnlCard2.Location = new System.Drawing.Point(540, 82);
-            this.pnlCard2.Name = "pnlCard2";
-            this.pnlCard2.Size = new System.Drawing.Size(254, 70);
-            this.pnlCard2.TabIndex = 8;
+            this.pnlKartuTersedia.BorderRadius = 16;
+            this.pnlKartuTersedia.Controls.Add(this.picKartuTersedia);
+            this.pnlKartuTersedia.Controls.Add(this.lblNilaiTersedia);
+            this.pnlKartuTersedia.Controls.Add(this.lblTersedia);
+            this.pnlKartuTersedia.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(168)))), ((int)(((byte)(216)))), ((int)(((byte)(181)))));
+            this.pnlKartuTersedia.Location = new System.Drawing.Point(540, 82);
+            this.pnlKartuTersedia.Name = "pnlKartuTersedia";
+            this.pnlKartuTersedia.Size = new System.Drawing.Size(254, 70);
+            this.pnlKartuTersedia.TabIndex = 8;
             // 
-            // picCard2
+            // picKartuTersedia
             // 
-            this.picCard2.BackColor = System.Drawing.Color.Transparent;
-            this.picCard2.Image = global::ProjekPL_Gabungan.Properties.Resources.tersedia;
-            this.picCard2.ImageRotate = 0F;
-            this.picCard2.Location = new System.Drawing.Point(18, 17);
-            this.picCard2.Name = "picCard2";
-            this.picCard2.Size = new System.Drawing.Size(36, 36);
-            this.picCard2.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.picCard2.TabIndex = 2;
-            this.picCard2.TabStop = false;
-            this.picCard2.UseTransparentBackground = true;
+            this.picKartuTersedia.BackColor = System.Drawing.Color.Transparent;
+            this.picKartuTersedia.Image = global::ProjekPL_Gabungan.Properties.Resources.tersedia;
+            this.picKartuTersedia.ImageRotate = 0F;
+            this.picKartuTersedia.Location = new System.Drawing.Point(18, 17);
+            this.picKartuTersedia.Name = "picKartuTersedia";
+            this.picKartuTersedia.Size = new System.Drawing.Size(36, 36);
+            this.picKartuTersedia.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picKartuTersedia.TabIndex = 2;
+            this.picKartuTersedia.TabStop = false;
+            this.picKartuTersedia.UseTransparentBackground = true;
             // 
-            // lblValCard2
+            // lblNilaiTersedia
             // 
-            this.lblValCard2.BackColor = System.Drawing.Color.Transparent;
-            this.lblValCard2.Font = new System.Drawing.Font("Poppins ExtraBold", 13.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblValCard2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
-            this.lblValCard2.Location = new System.Drawing.Point(66, 32);
-            this.lblValCard2.Name = "lblValCard2";
-            this.lblValCard2.Size = new System.Drawing.Size(26, 36);
-            this.lblValCard2.TabIndex = 1;
-            this.lblValCard2.Text = "28";
+            this.lblNilaiTersedia.BackColor = System.Drawing.Color.Transparent;
+            this.lblNilaiTersedia.Font = new System.Drawing.Font("Poppins ExtraBold", 13.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNilaiTersedia.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
+            this.lblNilaiTersedia.Location = new System.Drawing.Point(66, 32);
+            this.lblNilaiTersedia.Name = "lblNilaiTersedia";
+            this.lblNilaiTersedia.Size = new System.Drawing.Size(26, 36);
+            this.lblNilaiTersedia.TabIndex = 1;
+            this.lblNilaiTersedia.Text = "28";
             // 
             // lblTersedia
             // 
@@ -452,41 +449,41 @@
             this.lblTersedia.TabIndex = 0;
             this.lblTersedia.Text = "Tersedia";
             // 
-            // pnlCard3
+            // pnlKartuMenipis
             // 
-            this.pnlCard3.BorderRadius = 16;
-            this.pnlCard3.Controls.Add(this.picCard3);
-            this.pnlCard3.Controls.Add(this.lblValCard3);
-            this.pnlCard3.Controls.Add(this.lblMenipis);
-            this.pnlCard3.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(224)))), ((int)(((byte)(138)))));
-            this.pnlCard3.Location = new System.Drawing.Point(812, 82);
-            this.pnlCard3.Name = "pnlCard3";
-            this.pnlCard3.Size = new System.Drawing.Size(254, 70);
-            this.pnlCard3.TabIndex = 9;
+            this.pnlKartuMenipis.BorderRadius = 16;
+            this.pnlKartuMenipis.Controls.Add(this.picKartuMenipis);
+            this.pnlKartuMenipis.Controls.Add(this.lblNilaiMenipis);
+            this.pnlKartuMenipis.Controls.Add(this.lblMenipis);
+            this.pnlKartuMenipis.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(224)))), ((int)(((byte)(138)))));
+            this.pnlKartuMenipis.Location = new System.Drawing.Point(812, 82);
+            this.pnlKartuMenipis.Name = "pnlKartuMenipis";
+            this.pnlKartuMenipis.Size = new System.Drawing.Size(254, 70);
+            this.pnlKartuMenipis.TabIndex = 9;
             // 
-            // picCard3
+            // picKartuMenipis
             // 
-            this.picCard3.BackColor = System.Drawing.Color.Transparent;
-            this.picCard3.Image = global::ProjekPL_Gabungan.Properties.Resources.menipis;
-            this.picCard3.ImageRotate = 0F;
-            this.picCard3.Location = new System.Drawing.Point(18, 17);
-            this.picCard3.Name = "picCard3";
-            this.picCard3.Size = new System.Drawing.Size(36, 36);
-            this.picCard3.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.picCard3.TabIndex = 2;
-            this.picCard3.TabStop = false;
-            this.picCard3.UseTransparentBackground = true;
+            this.picKartuMenipis.BackColor = System.Drawing.Color.Transparent;
+            this.picKartuMenipis.Image = global::ProjekPL_Gabungan.Properties.Resources.menipis;
+            this.picKartuMenipis.ImageRotate = 0F;
+            this.picKartuMenipis.Location = new System.Drawing.Point(18, 17);
+            this.picKartuMenipis.Name = "picKartuMenipis";
+            this.picKartuMenipis.Size = new System.Drawing.Size(36, 36);
+            this.picKartuMenipis.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picKartuMenipis.TabIndex = 2;
+            this.picKartuMenipis.TabStop = false;
+            this.picKartuMenipis.UseTransparentBackground = true;
             // 
-            // lblValCard3
+            // lblNilaiMenipis
             // 
-            this.lblValCard3.BackColor = System.Drawing.Color.Transparent;
-            this.lblValCard3.Font = new System.Drawing.Font("Poppins ExtraBold", 13.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblValCard3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
-            this.lblValCard3.Location = new System.Drawing.Point(66, 32);
-            this.lblValCard3.Name = "lblValCard3";
-            this.lblValCard3.Size = new System.Drawing.Size(15, 36);
-            this.lblValCard3.TabIndex = 1;
-            this.lblValCard3.Text = "5";
+            this.lblNilaiMenipis.BackColor = System.Drawing.Color.Transparent;
+            this.lblNilaiMenipis.Font = new System.Drawing.Font("Poppins ExtraBold", 13.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNilaiMenipis.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
+            this.lblNilaiMenipis.Location = new System.Drawing.Point(66, 32);
+            this.lblNilaiMenipis.Name = "lblNilaiMenipis";
+            this.lblNilaiMenipis.Size = new System.Drawing.Size(15, 36);
+            this.lblNilaiMenipis.TabIndex = 1;
+            this.lblNilaiMenipis.Text = "5";
             // 
             // lblMenipis
             // 
@@ -499,41 +496,41 @@
             this.lblMenipis.TabIndex = 0;
             this.lblMenipis.Text = "Menipis";
             // 
-            // pnlCard4
+            // pnlKartuHabis
             // 
-            this.pnlCard4.BorderRadius = 16;
-            this.pnlCard4.Controls.Add(this.picCard4);
-            this.pnlCard4.Controls.Add(this.lblValCard4);
-            this.pnlCard4.Controls.Add(this.lblHabis);
-            this.pnlCard4.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
-            this.pnlCard4.Location = new System.Drawing.Point(1084, 82);
-            this.pnlCard4.Name = "pnlCard4";
-            this.pnlCard4.Size = new System.Drawing.Size(254, 70);
-            this.pnlCard4.TabIndex = 10;
+            this.pnlKartuHabis.BorderRadius = 16;
+            this.pnlKartuHabis.Controls.Add(this.picKartuHabis);
+            this.pnlKartuHabis.Controls.Add(this.lblNilaiHabis);
+            this.pnlKartuHabis.Controls.Add(this.lblHabis);
+            this.pnlKartuHabis.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.pnlKartuHabis.Location = new System.Drawing.Point(1084, 82);
+            this.pnlKartuHabis.Name = "pnlKartuHabis";
+            this.pnlKartuHabis.Size = new System.Drawing.Size(254, 70);
+            this.pnlKartuHabis.TabIndex = 10;
             // 
-            // picCard4
+            // picKartuHabis
             // 
-            this.picCard4.BackColor = System.Drawing.Color.Transparent;
-            this.picCard4.Image = global::ProjekPL_Gabungan.Properties.Resources.bahaya;
-            this.picCard4.ImageRotate = 0F;
-            this.picCard4.Location = new System.Drawing.Point(18, 17);
-            this.picCard4.Name = "picCard4";
-            this.picCard4.Size = new System.Drawing.Size(36, 36);
-            this.picCard4.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.picCard4.TabIndex = 2;
-            this.picCard4.TabStop = false;
-            this.picCard4.UseTransparentBackground = true;
+            this.picKartuHabis.BackColor = System.Drawing.Color.Transparent;
+            this.picKartuHabis.Image = global::ProjekPL_Gabungan.Properties.Resources.bahaya;
+            this.picKartuHabis.ImageRotate = 0F;
+            this.picKartuHabis.Location = new System.Drawing.Point(18, 17);
+            this.picKartuHabis.Name = "picKartuHabis";
+            this.picKartuHabis.Size = new System.Drawing.Size(36, 36);
+            this.picKartuHabis.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picKartuHabis.TabIndex = 2;
+            this.picKartuHabis.TabStop = false;
+            this.picKartuHabis.UseTransparentBackground = true;
             // 
-            // lblValCard4
+            // lblNilaiHabis
             // 
-            this.lblValCard4.BackColor = System.Drawing.Color.Transparent;
-            this.lblValCard4.Font = new System.Drawing.Font("Poppins ExtraBold", 13.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblValCard4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
-            this.lblValCard4.Location = new System.Drawing.Point(66, 32);
-            this.lblValCard4.Name = "lblValCard4";
-            this.lblValCard4.Size = new System.Drawing.Size(15, 36);
-            this.lblValCard4.TabIndex = 1;
-            this.lblValCard4.Text = "3";
+            this.lblNilaiHabis.BackColor = System.Drawing.Color.Transparent;
+            this.lblNilaiHabis.Font = new System.Drawing.Font("Poppins ExtraBold", 13.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNilaiHabis.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
+            this.lblNilaiHabis.Location = new System.Drawing.Point(66, 32);
+            this.lblNilaiHabis.Name = "lblNilaiHabis";
+            this.lblNilaiHabis.Size = new System.Drawing.Size(15, 36);
+            this.lblNilaiHabis.TabIndex = 1;
+            this.lblNilaiHabis.Text = "3";
             // 
             // lblHabis
             // 
@@ -574,7 +571,7 @@
             this.pnlFormProduk.Controls.Add(this.txtIdProduk);
             this.pnlFormProduk.Controls.Add(this.lblIdProduk);
             this.pnlFormProduk.Controls.Add(this.btnImportGambar);
-            this.pnlFormProduk.Controls.Add(this.panel2);
+            this.pnlFormProduk.Controls.Add(this.pnlDropzoneGambar);
             this.pnlFormProduk.Controls.Add(this.lblFormTitle);
             this.pnlFormProduk.FillColor = System.Drawing.Color.White;
             this.pnlFormProduk.Location = new System.Drawing.Point(268, 168);
@@ -967,17 +964,17 @@
             this.btnImportGambar.TabIndex = 2;
             this.btnImportGambar.Text = "Import Gambar";
             // 
-            // panel2
+            // pnlDropzoneGambar
             // 
-            this.panel2.BorderRadius = 10;
-            this.panel2.Controls.Add(this.lblJpg);
-            this.panel2.Controls.Add(this.lblSeretGambar);
-            this.panel2.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(248)))), ((int)(((byte)(250)))));
-            this.panel2.Location = new System.Drawing.Point(20, 42);
-            this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(350, 74);
-            this.panel2.TabIndex = 1;
-            this.panel2.Paint += new System.Windows.Forms.PaintEventHandler(this.panel2_Paint);
+            this.pnlDropzoneGambar.BorderRadius = 10;
+            this.pnlDropzoneGambar.Controls.Add(this.lblJpg);
+            this.pnlDropzoneGambar.Controls.Add(this.lblSeretGambar);
+            this.pnlDropzoneGambar.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(248)))), ((int)(((byte)(250)))));
+            this.pnlDropzoneGambar.Location = new System.Drawing.Point(20, 42);
+            this.pnlDropzoneGambar.Name = "pnlDropzoneGambar";
+            this.pnlDropzoneGambar.Size = new System.Drawing.Size(350, 74);
+            this.pnlDropzoneGambar.TabIndex = 1;
+            this.pnlDropzoneGambar.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlDropzoneGambar_Paint);
             // 
             // lblJpg
             // 
@@ -1017,11 +1014,11 @@
             this.pnlDataProduk.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(224)))), ((int)(((byte)(229)))));
             this.pnlDataProduk.BorderRadius = 9;
             this.pnlDataProduk.BorderThickness = 1;
-            this.pnlDataProduk.Controls.Add(this.btnNextProduk);
-            this.pnlDataProduk.Controls.Add(this.btnPage3);
-            this.pnlDataProduk.Controls.Add(this.btnpage2);
-            this.pnlDataProduk.Controls.Add(this.btnPage1);
-            this.pnlDataProduk.Controls.Add(this.btnPrefProduk);
+            this.pnlDataProduk.Controls.Add(this.btnHalamanSelanjutnya);
+            this.pnlDataProduk.Controls.Add(this.btnHalaman3);
+            this.pnlDataProduk.Controls.Add(this.btnHalaman2);
+            this.pnlDataProduk.Controls.Add(this.btnHalaman1);
+            this.pnlDataProduk.Controls.Add(this.btnHalamanSebelumnya);
             this.pnlDataProduk.Controls.Add(this.lblInfoProduk);
             this.pnlDataProduk.Controls.Add(this.dgvProduk);
             this.pnlDataProduk.Controls.Add(this.btnFilterSnack);
@@ -1036,100 +1033,100 @@
             this.pnlDataProduk.Size = new System.Drawing.Size(660, 578);
             this.pnlDataProduk.TabIndex = 12;
             // 
-            // btnNextProduk
+            // btnHalamanSelanjutnya
             // 
-            this.btnNextProduk.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(224)))), ((int)(((byte)(229)))));
-            this.btnNextProduk.BorderRadius = 6;
-            this.btnNextProduk.BorderThickness = 1;
-            this.btnNextProduk.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
-            this.btnNextProduk.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
-            this.btnNextProduk.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
-            this.btnNextProduk.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.btnNextProduk.FillColor = System.Drawing.Color.White;
-            this.btnNextProduk.Font = new System.Drawing.Font("Poppins", 8.2F, System.Drawing.FontStyle.Bold);
-            this.btnNextProduk.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
-            this.btnNextProduk.Location = new System.Drawing.Point(528, 534);
-            this.btnNextProduk.Name = "btnNextProduk";
-            this.btnNextProduk.Size = new System.Drawing.Size(108, 28);
-            this.btnNextProduk.TabIndex = 12;
-            this.btnNextProduk.Text = "Selanjutnya";
-            this.btnNextProduk.Click += new System.EventHandler(this.btnNextProduk_Click);
+            this.btnHalamanSelanjutnya.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(224)))), ((int)(((byte)(229)))));
+            this.btnHalamanSelanjutnya.BorderRadius = 6;
+            this.btnHalamanSelanjutnya.BorderThickness = 1;
+            this.btnHalamanSelanjutnya.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnHalamanSelanjutnya.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnHalamanSelanjutnya.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnHalamanSelanjutnya.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnHalamanSelanjutnya.FillColor = System.Drawing.Color.White;
+            this.btnHalamanSelanjutnya.Font = new System.Drawing.Font("Poppins", 8.2F, System.Drawing.FontStyle.Bold);
+            this.btnHalamanSelanjutnya.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
+            this.btnHalamanSelanjutnya.Location = new System.Drawing.Point(528, 534);
+            this.btnHalamanSelanjutnya.Name = "btnHalamanSelanjutnya";
+            this.btnHalamanSelanjutnya.Size = new System.Drawing.Size(108, 28);
+            this.btnHalamanSelanjutnya.TabIndex = 12;
+            this.btnHalamanSelanjutnya.Text = "Selanjutnya";
+            this.btnHalamanSelanjutnya.Click += new System.EventHandler(this.btnHalamanSelanjutnya_Click);
             // 
-            // btnPage3
+            // btnHalaman3
             // 
-            this.btnPage3.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(224)))), ((int)(((byte)(229)))));
-            this.btnPage3.BorderRadius = 6;
-            this.btnPage3.BorderThickness = 1;
-            this.btnPage3.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
-            this.btnPage3.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
-            this.btnPage3.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
-            this.btnPage3.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.btnPage3.FillColor = System.Drawing.Color.White;
-            this.btnPage3.Font = new System.Drawing.Font("Poppins", 5.70297F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnPage3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.btnPage3.Location = new System.Drawing.Point(494, 534);
-            this.btnPage3.Name = "btnPage3";
-            this.btnPage3.Size = new System.Drawing.Size(28, 28);
-            this.btnPage3.TabIndex = 11;
-            this.btnPage3.Text = "3";
-            this.btnPage3.Click += new System.EventHandler(this.btnPage3_Click);
+            this.btnHalaman3.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(224)))), ((int)(((byte)(229)))));
+            this.btnHalaman3.BorderRadius = 6;
+            this.btnHalaman3.BorderThickness = 1;
+            this.btnHalaman3.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnHalaman3.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnHalaman3.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnHalaman3.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnHalaman3.FillColor = System.Drawing.Color.White;
+            this.btnHalaman3.Font = new System.Drawing.Font("Poppins", 5.70297F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnHalaman3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.btnHalaman3.Location = new System.Drawing.Point(494, 534);
+            this.btnHalaman3.Name = "btnHalaman3";
+            this.btnHalaman3.Size = new System.Drawing.Size(28, 28);
+            this.btnHalaman3.TabIndex = 11;
+            this.btnHalaman3.Text = "3";
+            this.btnHalaman3.Click += new System.EventHandler(this.btnHalaman3_Click);
             // 
-            // btnpage2
+            // btnHalaman2
             // 
-            this.btnpage2.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(224)))), ((int)(((byte)(229)))));
-            this.btnpage2.BorderRadius = 6;
-            this.btnpage2.BorderThickness = 1;
-            this.btnpage2.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
-            this.btnpage2.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
-            this.btnpage2.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
-            this.btnpage2.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.btnpage2.FillColor = System.Drawing.Color.White;
-            this.btnpage2.Font = new System.Drawing.Font("Poppins", 5.70297F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnpage2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.btnpage2.Location = new System.Drawing.Point(460, 534);
-            this.btnpage2.Name = "btnpage2";
-            this.btnpage2.Size = new System.Drawing.Size(28, 28);
-            this.btnpage2.TabIndex = 10;
-            this.btnpage2.Text = "2";
-            this.btnpage2.Click += new System.EventHandler(this.btnpage2_Click);
+            this.btnHalaman2.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(224)))), ((int)(((byte)(229)))));
+            this.btnHalaman2.BorderRadius = 6;
+            this.btnHalaman2.BorderThickness = 1;
+            this.btnHalaman2.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnHalaman2.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnHalaman2.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnHalaman2.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnHalaman2.FillColor = System.Drawing.Color.White;
+            this.btnHalaman2.Font = new System.Drawing.Font("Poppins", 5.70297F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnHalaman2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.btnHalaman2.Location = new System.Drawing.Point(460, 534);
+            this.btnHalaman2.Name = "btnHalaman2";
+            this.btnHalaman2.Size = new System.Drawing.Size(28, 28);
+            this.btnHalaman2.TabIndex = 10;
+            this.btnHalaman2.Text = "2";
+            this.btnHalaman2.Click += new System.EventHandler(this.btnHalaman2_Click);
             // 
-            // btnPage1
+            // btnHalaman1
             // 
-            this.btnPage1.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
-            this.btnPage1.BorderRadius = 6;
-            this.btnPage1.BorderThickness = 1;
-            this.btnPage1.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
-            this.btnPage1.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
-            this.btnPage1.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
-            this.btnPage1.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.btnPage1.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
-            this.btnPage1.Font = new System.Drawing.Font("Poppins", 5.70297F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnPage1.ForeColor = System.Drawing.Color.White;
-            this.btnPage1.Location = new System.Drawing.Point(426, 534);
-            this.btnPage1.Name = "btnPage1";
-            this.btnPage1.Size = new System.Drawing.Size(28, 28);
-            this.btnPage1.TabIndex = 9;
-            this.btnPage1.Text = "1";
-            this.btnPage1.Click += new System.EventHandler(this.btnPage1_Click);
+            this.btnHalaman1.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
+            this.btnHalaman1.BorderRadius = 6;
+            this.btnHalaman1.BorderThickness = 1;
+            this.btnHalaman1.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnHalaman1.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnHalaman1.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnHalaman1.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnHalaman1.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
+            this.btnHalaman1.Font = new System.Drawing.Font("Poppins", 5.70297F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnHalaman1.ForeColor = System.Drawing.Color.White;
+            this.btnHalaman1.Location = new System.Drawing.Point(426, 534);
+            this.btnHalaman1.Name = "btnHalaman1";
+            this.btnHalaman1.Size = new System.Drawing.Size(28, 28);
+            this.btnHalaman1.TabIndex = 9;
+            this.btnHalaman1.Text = "1";
+            this.btnHalaman1.Click += new System.EventHandler(this.btnHalaman1_Click);
             // 
-            // btnPrefProduk
+            // btnHalamanSebelumnya
             // 
-            this.btnPrefProduk.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(224)))), ((int)(((byte)(229)))));
-            this.btnPrefProduk.BorderRadius = 6;
-            this.btnPrefProduk.BorderThickness = 1;
-            this.btnPrefProduk.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
-            this.btnPrefProduk.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
-            this.btnPrefProduk.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
-            this.btnPrefProduk.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.btnPrefProduk.FillColor = System.Drawing.Color.White;
-            this.btnPrefProduk.Font = new System.Drawing.Font("Poppins", 8.2F, System.Drawing.FontStyle.Bold);
-            this.btnPrefProduk.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.btnPrefProduk.Location = new System.Drawing.Point(289, 534);
-            this.btnPrefProduk.Name = "btnPrefProduk";
-            this.btnPrefProduk.Size = new System.Drawing.Size(131, 28);
-            this.btnPrefProduk.TabIndex = 8;
-            this.btnPrefProduk.Text = "Sebelumnya";
-            this.btnPrefProduk.Click += new System.EventHandler(this.btnPrefProduk_Click);
+            this.btnHalamanSebelumnya.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(224)))), ((int)(((byte)(229)))));
+            this.btnHalamanSebelumnya.BorderRadius = 6;
+            this.btnHalamanSebelumnya.BorderThickness = 1;
+            this.btnHalamanSebelumnya.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnHalamanSebelumnya.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnHalamanSebelumnya.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnHalamanSebelumnya.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnHalamanSebelumnya.FillColor = System.Drawing.Color.White;
+            this.btnHalamanSebelumnya.Font = new System.Drawing.Font("Poppins", 8.2F, System.Drawing.FontStyle.Bold);
+            this.btnHalamanSebelumnya.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.btnHalamanSebelumnya.Location = new System.Drawing.Point(289, 534);
+            this.btnHalamanSebelumnya.Name = "btnHalamanSebelumnya";
+            this.btnHalamanSebelumnya.Size = new System.Drawing.Size(131, 28);
+            this.btnHalamanSebelumnya.TabIndex = 8;
+            this.btnHalamanSebelumnya.Text = "Sebelumnya";
+            this.btnHalamanSebelumnya.Click += new System.EventHandler(this.btnHalamanSebelumnya_Click);
             // 
             // lblInfoProduk
             // 
@@ -1141,7 +1138,6 @@
             this.lblInfoProduk.Size = new System.Drawing.Size(183, 24);
             this.lblInfoProduk.TabIndex = 7;
             this.lblInfoProduk.Text = "Menampilkan 7 dari 36 produk";
-            this.lblInfoProduk.Click += new System.EventHandler(this.lblInfoProduk_Click);
             // 
             // dgvProduk
             // 
@@ -1165,7 +1161,7 @@
             this.dgvProduk.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             this.dgvProduk.ColumnHeadersHeight = 32;
             this.dgvProduk.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.colID,
+            this.colKodeProduk,
             this.colProduk,
             this.colKategori,
             this.colHarga,
@@ -1215,15 +1211,14 @@
             this.dgvProduk.ThemeStyle.RowsStyle.Height = 46;
             this.dgvProduk.ThemeStyle.RowsStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
             this.dgvProduk.ThemeStyle.RowsStyle.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(48)))), ((int)(((byte)(63)))));
-            this.dgvProduk.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvProduk_CellContentClick);
             // 
-            // colID
+            // colKodeProduk
             // 
-            this.colID.FillWeight = 78F;
-            this.colID.HeaderText = "ID";
-            this.colID.MinimumWidth = 6;
-            this.colID.Name = "colID";
-            this.colID.ReadOnly = true;
+            this.colKodeProduk.FillWeight = 78F;
+            this.colKodeProduk.HeaderText = "ID";
+            this.colKodeProduk.MinimumWidth = 6;
+            this.colKodeProduk.Name = "colKodeProduk";
+            this.colKodeProduk.ReadOnly = true;
             // 
             // colProduk
             // 
@@ -1384,10 +1379,10 @@
             this.ClientSize = new System.Drawing.Size(1366, 768);
             this.Controls.Add(this.pnlDataProduk);
             this.Controls.Add(this.pnlFormProduk);
-            this.Controls.Add(this.pnlCard4);
-            this.Controls.Add(this.pnlCard3);
-            this.Controls.Add(this.pnlCard2);
-            this.Controls.Add(this.panel1);
+            this.Controls.Add(this.pnlKartuHabis);
+            this.Controls.Add(this.pnlKartuMenipis);
+            this.Controls.Add(this.pnlKartuTersedia);
+            this.Controls.Add(this.pnlKartuTotalProduk);
             this.Controls.Add(this.picNotif);
             this.Controls.Add(this.lblTanggal);
             this.Controls.Add(this.txtSearch);
@@ -1397,29 +1392,31 @@
             this.Controls.Add(this.pnlSidebar);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.KeyPreview = true;
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
             this.Name = "FormTambahProduk";
+            this.ShowIcon = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Tambah Produk";
-            this.Load += new System.EventHandler(this.Form1_Load);
             this.pnlSidebar.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.picLogo)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.picNotif)).EndInit();
-            this.panel1.ResumeLayout(false);
-            this.panel1.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.piccard1)).EndInit();
-            this.pnlCard2.ResumeLayout(false);
-            this.pnlCard2.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.picCard2)).EndInit();
-            this.pnlCard3.ResumeLayout(false);
-            this.pnlCard3.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.picCard3)).EndInit();
-            this.pnlCard4.ResumeLayout(false);
-            this.pnlCard4.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.picCard4)).EndInit();
+            this.pnlKartuTotalProduk.ResumeLayout(false);
+            this.pnlKartuTotalProduk.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picKartuTotalProduk)).EndInit();
+            this.pnlKartuTersedia.ResumeLayout(false);
+            this.pnlKartuTersedia.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picKartuTersedia)).EndInit();
+            this.pnlKartuMenipis.ResumeLayout(false);
+            this.pnlKartuMenipis.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picKartuMenipis)).EndInit();
+            this.pnlKartuHabis.ResumeLayout(false);
+            this.pnlKartuHabis.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picKartuHabis)).EndInit();
             this.pnlFormProduk.ResumeLayout(false);
             this.pnlFormProduk.PerformLayout();
-            this.panel2.ResumeLayout(false);
-            this.panel2.PerformLayout();
+            this.pnlDropzoneGambar.ResumeLayout(false);
+            this.pnlDropzoneGambar.PerformLayout();
             this.pnlDataProduk.ResumeLayout(false);
             this.pnlDataProduk.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvProduk)).EndInit();
@@ -1443,25 +1440,25 @@
         private Guna.UI2.WinForms.Guna2TextBox txtSearch;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblTanggal;
         private Guna.UI2.WinForms.Guna2PictureBox picNotif;
-        private Guna.UI2.WinForms.Guna2Panel panel1;
-        private Guna.UI2.WinForms.Guna2PictureBox piccard1;
-        private Guna.UI2.WinForms.Guna2HtmlLabel lblValCard1;
+        private Guna.UI2.WinForms.Guna2Panel pnlKartuTotalProduk;
+        private Guna.UI2.WinForms.Guna2PictureBox picKartuTotalProduk;
+        private Guna.UI2.WinForms.Guna2HtmlLabel lblNilaiTotalProduk;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblTotalProduk;
-        private Guna.UI2.WinForms.Guna2Panel pnlCard2;
-        private Guna.UI2.WinForms.Guna2PictureBox picCard2;
-        private Guna.UI2.WinForms.Guna2HtmlLabel lblValCard2;
+        private Guna.UI2.WinForms.Guna2Panel pnlKartuTersedia;
+        private Guna.UI2.WinForms.Guna2PictureBox picKartuTersedia;
+        private Guna.UI2.WinForms.Guna2HtmlLabel lblNilaiTersedia;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblTersedia;
-        private Guna.UI2.WinForms.Guna2Panel pnlCard3;
-        private Guna.UI2.WinForms.Guna2PictureBox picCard3;
-        private Guna.UI2.WinForms.Guna2HtmlLabel lblValCard3;
+        private Guna.UI2.WinForms.Guna2Panel pnlKartuMenipis;
+        private Guna.UI2.WinForms.Guna2PictureBox picKartuMenipis;
+        private Guna.UI2.WinForms.Guna2HtmlLabel lblNilaiMenipis;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblMenipis;
-        private Guna.UI2.WinForms.Guna2Panel pnlCard4;
-        private Guna.UI2.WinForms.Guna2PictureBox picCard4;
-        private Guna.UI2.WinForms.Guna2HtmlLabel lblValCard4;
+        private Guna.UI2.WinForms.Guna2Panel pnlKartuHabis;
+        private Guna.UI2.WinForms.Guna2PictureBox picKartuHabis;
+        private Guna.UI2.WinForms.Guna2HtmlLabel lblNilaiHabis;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblHabis;
         private Guna.UI2.WinForms.Guna2Panel pnlFormProduk;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblFormTitle;
-        private Guna.UI2.WinForms.Guna2Panel panel2;
+        private Guna.UI2.WinForms.Guna2Panel pnlDropzoneGambar;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblSeretGambar;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblJpg;
         private Guna.UI2.WinForms.Guna2Button btnImportGambar;
@@ -1495,7 +1492,7 @@
         private Guna.UI2.WinForms.Guna2Button btnFilterDessert;
         private Guna.UI2.WinForms.Guna2Button btnFilterSnack;
         private Guna.UI2.WinForms.Guna2DataGridView dgvProduk;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colID;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colKodeProduk;
         private System.Windows.Forms.DataGridViewTextBoxColumn colProduk;
         private System.Windows.Forms.DataGridViewTextBoxColumn colKategori;
         private System.Windows.Forms.DataGridViewTextBoxColumn colHarga;
@@ -1503,10 +1500,10 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colStatus;
         private System.Windows.Forms.DataGridViewTextBoxColumn colAksi;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblInfoProduk;
-        private Guna.UI2.WinForms.Guna2Button btnPrefProduk;
-        private Guna.UI2.WinForms.Guna2Button btnPage1;
-        private Guna.UI2.WinForms.Guna2Button btnpage2;
-        private Guna.UI2.WinForms.Guna2Button btnPage3;
-        private Guna.UI2.WinForms.Guna2Button btnNextProduk;
+        private Guna.UI2.WinForms.Guna2Button btnHalamanSebelumnya;
+        private Guna.UI2.WinForms.Guna2Button btnHalaman1;
+        private Guna.UI2.WinForms.Guna2Button btnHalaman2;
+        private Guna.UI2.WinForms.Guna2Button btnHalaman3;
+        private Guna.UI2.WinForms.Guna2Button btnHalamanSelanjutnya;
     }
 }

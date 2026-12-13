@@ -73,6 +73,12 @@
     <Compile Include="ModalBayar.Designer.cs">
       <DependentUpon>ModalBayar.cs</DependentUpon>
     </Compile>
+    <Compile Include="ModalBarangMasuk.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ModalBarangMasuk.Designer.cs">
+      <DependentUpon>ModalBarangMasuk.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormLogin.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -113,6 +119,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="ModalBayar.resx">
       <DependentUpon>ModalBayar.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ModalBarangMasuk.resx">
+      <DependentUpon>ModalBarangMasuk.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormLogin.resx">
       <DependentUpon>FormLogin.cs</DependentUpon>
@@ -255,6 +264,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Utils\ServiceResult.cs" />
+    <Compile Include="Utils\UiHelper.cs" />
     <Compile Include="Utils\UserSession.cs" />
     <Compile Include="Models\User.cs" />
     <Compile Include="Models\KategoriMenu.cs" />

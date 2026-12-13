@@ -2,34 +2,35 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using Guna.UI2.WinForms;
+using ProjekPL_Gabungan.Models;
+using ProjekPL_Gabungan.Services;
+using ProjekPL_Gabungan.Utils;
 
 namespace ProjekPL_Gabungan
 {
     public partial class FormCatatBarangKeluar : Form
     {
-        public class PenyesuaianItem
-        {
-            public string Produk { get; set; }
-            public string KategoriSatuan { get; set; }
-            public int StokSaatIni { get; set; }
-            public int JumlahKeluar { get; set; }
-            public string Alasan { get; set; }
-            public string Tanggal { get; set; }
-        }
+        private readonly ProdukService _produkService = new ProdukService();
+        private readonly StokService _stokService = new StokService();
 
-        private List<PenyesuaianItem> daftarPenyesuaian = new List<PenyesuaianItem>();
-        private Guna2Button[] tombolAlasan;
-        private Guna2Button[] tombolHalaman;
-        private Guna2PictureBox picPreview;
-        private string gambarTerpilihPath = "";
-        private string alasanAktif = "Rusak";
-        private int halamanAktif = 1;
+        private List<Models.Menu> _daftarProduk = new List<Models.Menu>();
+        private List<RiwayatStok> _daftarPenyesuaian = new List<RiwayatStok>();
+
+        private readonly Guna2Button[] _tombolAlasan;
+        private readonly Guna2Button[] _tombolHalaman;
+        private Guna2ComboBox cmbPilihProduk;
+        private Guna2Button btnSimpanBarangKeluar;
+        private Guna2PictureBox picPreviewBukti;
+
+        private string _alasanAktif = "Rusak";
+        private int _halamanAktif = 1;
         private const int DATA_PER_HALAMAN = 7;
-        private bool sudahDimuat = false;
+        private bool _sudahDimuat;
 
         private static readonly Color WarnaUtama = Color.FromArgb(29, 64, 82);
         private static readonly Color WarnaBorder = Color.FromArgb(213, 224, 229);
@@ -43,18 +44,28 @@ namespace ProjekPL_Gabungan
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.None;
 
-            tombolAlasan = new[] { button5, button6, button3, button2, button4 };
-            tombolHalaman = new[] { btnPage1, btnpage2, btnPage3 };
+            _tombolAlasan = new[]
+            {
+                btnAlasanRusak,
+                btnAlasanKadaluarsa,
+                btnAlasanHilang,
+                btnAlasanKoreksiStok,
+                btnAlasanLainnya
+            };
+            _tombolHalaman = new[] { btnHalaman1, btnHalaman2, btnHalaman3 };
 
+            SiapkanKontrolTambahan();
             SiapkanDropzoneDanPreview();
             HubungkanSemuaEvent();
 
             this.Load += FormCatatBarangKeluar_Load;
-            this.FormClosed += (s, e) =>
-            {
-                if (!FormLogin.SedangBerpindah && !FormLogin.SedangKeluar)
-                    FormLogin.Instance.Show();
-            };
+            this.FormClosed += FormCatatBarangKeluar_FormClosed;
+        }
+
+        private void FormCatatBarangKeluar_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            if (!FormLogin.SedangBerpindah && !FormLogin.SedangKeluar)
+                FormLogin.Keluar();
         }
 
         private Font BuatFont(float size, FontStyle style = FontStyle.Regular)
@@ -63,97 +74,328 @@ namespace ProjekPL_Gabungan
             return new Font(family, size, style);
         }
 
+        private void SiapkanKontrolTambahan()
+        {
+            lblJumlahKeluar.Text = "Jumlah Keluar";
+            txtNoReferensi.ReadOnly = true;
+            txtNoReferensi.Text = "AUTO";
+            txtTanggalInput.ReadOnly = true;
+            txtStokSaatIni.ReadOnly = true;
+
+            cmbPilihProduk = new Guna2ComboBox
+            {
+                Location = txtProdukPlaceholder.Location,
+                Size = txtProdukPlaceholder.Size,
+                BorderColor = WarnaBorder,
+                BorderRadius = 6,
+                FillColor = Color.White,
+                Font = BuatFont(9F),
+                ForeColor = WarnaTeksGelap,
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            txtProdukPlaceholder.Visible = false;
+            pnlFormProduk.Controls.Add(cmbPilihProduk);
+            cmbPilihProduk.BringToFront();
+
+            txtCatatan.Height = 44;
+            btnSimpanBarangKeluar = new Guna2Button
+            {
+                Text = "Simpan Barang Keluar",
+                Location = new Point(20, 566),
+                Size = new Size(350, 36),
+                BorderRadius = 8,
+                FillColor = WarnaUtama,
+                ForeColor = Color.White,
+                Font = BuatFont(9.5F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            pnlFormProduk.Controls.Add(btnSimpanBarangKeluar);
+            btnSimpanBarangKeluar.BringToFront();
+        }
+
         private void FormCatatBarangKeluar_Load(object sender, EventArgs e)
         {
-            if (sudahDimuat) return;
-            sudahDimuat = true;
+            if (_sudahDimuat) return;
+            _sudahDimuat = true;
+
+            CultureInfo id = new CultureInfo("id-ID");
+            lblTanggal.Text = DateTime.Now.ToString("dd MMMM yyyy", id);
+            txtTanggalInput.Text = DateTime.Now.ToString("dd MMM yyyy", id);
 
             AturTampilanTabel();
-            IsiDataAwal();
-            TampilkanDataTabel();
-            PerbaruiPreviewStok();
+            SetTombolAlasanAktif(btnAlasanRusak, "Rusak");
+            MuatDaftarProduk();
+            MuatRiwayatPenyesuaian();
         }
 
         private void HubungkanSemuaEvent()
         {
-            // Navigasi sidebar
-            btnDashboard.Click += (s, e) => FormLogin.Buka(this, new FormDashboard());
-            btnAddKasir.Click += (s, e) => FormLogin.Buka(this, new FormTambahKasir());
-            btnTambahProduk.Click += (s, e) => FormLogin.Buka(this, new FormTambahProduk());
-            btnRiwayatStok.Click += (s, e) => FormLogin.Buka(this, new FormRiwayatStok());
-            btnLogout.Click += (s, e) =>
-            {
-                if (MessageBox.Show("Kembali ke halaman login?", "Konfirmasi Logout", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                    FormLogin.Buka(this, FormLogin.Instance);
-            };
+            btnDashboard.Click += btnDashboard_Click;
+            btnAddKasir.Click += btnAddKasir_Click;
+            btnTambahProduk.Click += btnTambahProduk_Click;
+            btnRiwayatStok.Click += btnRiwayatStok_Click;
+            btnLogout.Click += btnLogout_Click;
 
-            // Tombol chip alasan
-            foreach (var btn in tombolAlasan)
+            foreach (Guna2Button btn in _tombolAlasan)
             {
-                string alasanTarget = btn.Text.Trim();
-                btn.Click += (s, e) => SetTombolAlasanAktif(btn, alasanTarget);
+                Guna2Button currentBtn = btn;
+                string alasanTarget = currentBtn.Text.Trim();
+                currentBtn.Click += (s, e) => SetTombolAlasanAktif(currentBtn, alasanTarget);
             }
 
-            // Stepper pengurangan jumlah ("-")
-            label5.Click += (s, e) =>
-            {
-                int jumlah = AmbilAngka(textBox3.Text, 1);
-                if (jumlah > 1)
-                {
-                    textBox3.Text = (jumlah - 1).ToString();
-                    PerbaruiPreviewStok();
-                }
-            };
+            cmbPilihProduk.SelectedIndexChanged += cmbPilihProduk_SelectedIndexChanged;
+            txtJumlahKeluar.TextChanged += txtJumlahKeluar_TextChanged;
+            btnSimpanBarangKeluar.Click += btnSimpanBarangKeluar_Click;
+            btnKurangiJumlah.Click += btnKurangiJumlah_Click;
 
-            // Pencarian
-            txtSearch.TextChanged += (s, e) =>
+            txtSearch.TextChanged += txtSearch_TextChanged;
+
+            btnHalamanSebelumnya.Click += btnHalamanSebelumnya_Click;
+            btnHalaman1.Click += btnHalaman1_Click;
+            btnHalaman2.Click += btnHalaman2_Click;
+            btnHalaman3.Click += btnHalaman3_Click;
+            btnHalamanSelanjutnya.Click += btnHalamanSelanjutnya_Click;
+
+            dgvPenyesuaian.CellClick += dgvPenyesuaian_CellClick;
+            dgvPenyesuaian.CellPainting += dgvPenyesuaian_CellPainting;
+        }
+
+        private void btnDashboard_Click(object sender, EventArgs e)
+        {
+            FormLogin.Buka(this, new FormDashboard());
+        }
+
+        private void btnAddKasir_Click(object sender, EventArgs e)
+        {
+            FormLogin.Buka(this, new FormTambahKasir());
+        }
+
+        private void btnTambahProduk_Click(object sender, EventArgs e)
+        {
+            FormLogin.Buka(this, new FormTambahProduk());
+        }
+
+        private void btnRiwayatStok_Click(object sender, EventArgs e)
+        {
+            FormLogin.Buka(this, new FormRiwayatStok());
+        }
+
+        private void btnLogout_Click(object sender, EventArgs e)
+        {
+            if (MessageBox.Show("Kembali ke halaman login?", "Konfirmasi Logout",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                halamanAktif = 1;
+                FormLogin.Logout(this);
+            }
+        }
+
+        private void cmbPilihProduk_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            SinkronProdukTerpilih();
+        }
+
+        private void txtJumlahKeluar_TextChanged(object sender, EventArgs e)
+        {
+            PerbaruiPreviewStok();
+        }
+
+        private void btnKurangiJumlah_Click(object sender, EventArgs e)
+        {
+            int jumlah = AmbilAngka(txtJumlahKeluar.Text, 1);
+            if (jumlah > 1)
+            {
+                txtJumlahKeluar.Text = (jumlah - 1).ToString();
+                PerbaruiPreviewStok();
+            }
+        }
+
+        private void txtSearch_TextChanged(object sender, EventArgs e)
+        {
+            _halamanAktif = 1;
+            MuatRiwayatPenyesuaian();
+        }
+
+        private void btnHalamanSebelumnya_Click(object sender, EventArgs e)
+        {
+            if (_halamanAktif > 1)
+            {
+                _halamanAktif--;
                 TampilkanDataTabel();
-            };
+            }
+        }
 
-            // Pagination
-            btnPrefProduk.Click += (s, e) =>
-            {
-                if (halamanAktif > 1)
-                {
-                    halamanAktif--;
-                    TampilkanDataTabel();
-                }
-            };
-            btnPage1.Click += (s, e) => { halamanAktif = 1; TampilkanDataTabel(); };
-            btnpage2.Click += (s, e) => { halamanAktif = 2; TampilkanDataTabel(); };
-            btnPage3.Click += (s, e) => { halamanAktif = 3; TampilkanDataTabel(); };
-            btnNextProduk.Click += (s, e) =>
-            {
-                int totalHal = Math.Max(1, (int)Math.Ceiling((double)AmbilDataTerfilter().Count / DATA_PER_HALAMAN));
-                if (halamanAktif < totalHal)
-                {
-                    halamanAktif++;
-                    TampilkanDataTabel();
-                }
-            };
+        private void btnHalaman1_Click(object sender, EventArgs e)
+        {
+            _halamanAktif = 1;
+            TampilkanDataTabel();
+        }
 
-            // DataGridView
-            dgvProduk.CellClick += DgvProduk_CellClick;
-            dgvProduk.CellPainting += DgvProduk_CellPainting;
+        private void btnHalaman2_Click(object sender, EventArgs e)
+        {
+            _halamanAktif = 2;
+            TampilkanDataTabel();
+        }
+
+        private void btnHalaman3_Click(object sender, EventArgs e)
+        {
+            _halamanAktif = 3;
+            TampilkanDataTabel();
+        }
+
+        private void btnHalamanSelanjutnya_Click(object sender, EventArgs e)
+        {
+            int totalHal = Math.Max(1, (int)Math.Ceiling((double)_daftarPenyesuaian.Count / DATA_PER_HALAMAN));
+            if (_halamanAktif < totalHal)
+            {
+                _halamanAktif++;
+                TampilkanDataTabel();
+            }
+        }
+
+        private void MuatDaftarProduk(int? selectMenuId = null)
+        {
+            ServiceResult<List<Models.Menu>> res = _produkService.GetProduk();
+            if (!res.Sukses)
+            {
+                MessageBox.Show(res.Pesan, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            _daftarProduk = res.Data ?? new List<Models.Menu>();
+            cmbPilihProduk.DataSource = null;
+            cmbPilihProduk.DisplayMember = "NamaMenu";
+            cmbPilihProduk.ValueMember = "IdMenu";
+            cmbPilihProduk.DataSource = _daftarProduk;
+
+            if (selectMenuId.HasValue)
+            {
+                cmbPilihProduk.SelectedValue = selectMenuId.Value;
+            }
+            else if (_daftarProduk.Count > 0)
+            {
+                cmbPilihProduk.SelectedIndex = 0;
+            }
+
+            SinkronProdukTerpilih();
+        }
+
+        private void SinkronProdukTerpilih()
+        {
+            Models.Menu menu = cmbPilihProduk.SelectedItem as Models.Menu;
+            if (menu == null)
+            {
+                txtStokSaatIni.Text = "0";
+                txtJumlahKeluar.Text = "0";
+                lblNamaProdukPreview.Text = "-";
+                lblKategoriPreview.Text = "-";
+                PerbaruiPreviewStok();
+                return;
+            }
+
+            txtStokSaatIni.Text = menu.Stok.ToString();
+            txtJumlahKeluar.Text = menu.Stok > 0 ? "1" : "0";
+            lblNamaProdukPreview.Text = menu.NamaMenu ?? "-";
+            lblKategoriPreview.Text = menu.NamaKategori ?? "-";
+
+            Image img = UiHelper.LoadImageSafe(menu.Gambar);
+            if (img != null)
+            {
+                Image old = picProdukPreview.Image;
+                picProdukPreview.Image = img;
+                if (old != null) old.Dispose();
+            }
+
+            PerbaruiPreviewStok();
+        }
+
+        private void MuatRiwayatPenyesuaian()
+        {
+            string keyword = (txtSearch.Text ?? "").Trim();
+            ServiceResult<List<RiwayatStok>> res = _stokService.GetRiwayatStok(
+                string.IsNullOrEmpty(keyword) ? null : keyword);
+
+            if (!res.Sukses)
+            {
+                MessageBox.Show(res.Pesan, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            _daftarPenyesuaian = (res.Data ?? new List<RiwayatStok>())
+                .Where(r => string.Equals(r.Jenis, "Keluar", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            TampilkanDataTabel();
+        }
+
+        private void btnSimpanBarangKeluar_Click(object sender, EventArgs e)
+        {
+            Models.Menu menu = cmbPilihProduk.SelectedItem as Models.Menu;
+            if (menu == null)
+            {
+                MessageBox.Show("Pilih produk terlebih dahulu.", "Peringatan",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int jumlahKeluar = AmbilAngka(txtJumlahKeluar.Text, 0);
+            if (jumlahKeluar <= 0)
+            {
+                MessageBox.Show("Jumlah barang keluar harus lebih dari 0.", "Peringatan",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtJumlahKeluar.Focus();
+                return;
+            }
+
+            string catatanUser = (txtCatatan.Text ?? "").Trim();
+            string kategoriMutasi = string.Equals(_alasanAktif, "Koreksi Stok", StringComparison.OrdinalIgnoreCase)
+                ? "Penyesuaian"
+                : "Barang Keluar";
+            string keterangan = string.IsNullOrWhiteSpace(catatanUser)
+                ? _alasanAktif
+                : string.Format("{0}: {1}", _alasanAktif, catatanUser);
+
+            ServiceResult<RiwayatStok> res = _stokService.CatatBarangKeluar(
+                menu.IdMenu,
+                jumlahKeluar,
+                kategoriMutasi,
+                keterangan);
+
+            if (!res.Sukses)
+            {
+                MessageBox.Show(res.Pesan, "Gagal Menyimpan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int lastMenuId = menu.IdMenu;
+            txtCatatan.Text = "";
+            if (picPreviewBukti != null)
+            {
+                Image old = picPreviewBukti.Image;
+                picPreviewBukti.Image = null;
+                picPreviewBukti.Visible = false;
+                if (old != null) old.Dispose();
+            }
+
+            MuatDaftarProduk(lastMenuId);
+            MuatRiwayatPenyesuaian();
+            MessageBox.Show(res.Pesan, "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void SiapkanDropzoneDanPreview()
         {
-            panel2.AllowDrop = true;
-            panel2.Cursor = Cursors.Hand;
-            panel2.DragEnter += Dropzone_DragEnter;
-            panel2.DragDrop += Dropzone_DragDrop;
-            panel2.Click += Dropzone_Click;
+            pnlDropzoneBukti.AllowDrop = true;
+            pnlDropzoneBukti.Cursor = Cursors.Hand;
+            pnlDropzoneBukti.DragEnter += pnlDropzoneBukti_DragEnter;
+            pnlDropzoneBukti.DragDrop += pnlDropzoneBukti_DragDrop;
+            pnlDropzoneBukti.Click += pnlDropzoneBukti_Click;
 
-            foreach (Control child in panel2.Controls)
+            foreach (Control child in pnlDropzoneBukti.Controls)
             {
                 child.Cursor = Cursors.Hand;
-                child.Click += Dropzone_Click;
+                child.Click += pnlDropzoneBukti_Click;
             }
 
-            picPreview = new Guna2PictureBox
+            picPreviewBukti = new Guna2PictureBox
             {
                 Dock = DockStyle.Fill,
                 SizeMode = PictureBoxSizeMode.Zoom,
@@ -163,33 +405,33 @@ namespace ProjekPL_Gabungan
                 BackColor = Color.FromArgb(244, 248, 250),
                 BorderRadius = 10
             };
-            picPreview.DragEnter += Dropzone_DragEnter;
-            picPreview.DragDrop += Dropzone_DragDrop;
-            picPreview.Click += Dropzone_Click;
+            picPreviewBukti.DragEnter += pnlDropzoneBukti_DragEnter;
+            picPreviewBukti.DragDrop += pnlDropzoneBukti_DragDrop;
+            picPreviewBukti.Click += pnlDropzoneBukti_Click;
 
-            panel2.Controls.Add(picPreview);
-            picPreview.BringToFront();
+            pnlDropzoneBukti.Controls.Add(picPreviewBukti);
+            picPreviewBukti.BringToFront();
         }
 
-        private void Dropzone_Click(object sender, EventArgs e)
+        private void pnlDropzoneBukti_Click(object sender, EventArgs e)
         {
             using (OpenFileDialog ofd = new OpenFileDialog())
             {
                 ofd.Title = "Pilih Foto Bukti";
                 ofd.Filter = "File Gambar (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png";
-                if (ofd.ShowDialog() == DialogResult.OK)
+                if (ofd.ShowDialog(this) == DialogResult.OK)
                 {
                     MuatGambarBukti(ofd.FileName);
                 }
             }
         }
 
-        private void Dropzone_DragEnter(object sender, DragEventArgs e)
+        private void pnlDropzoneBukti_DragEnter(object sender, DragEventArgs e)
         {
             if (e.Data.GetDataPresent(DataFormats.FileDrop))
             {
                 string[] files = (string[])e.Data.GetData(DataFormats.FileDrop);
-                if (files != null && files.Length > 0 && CekFormatGambarValid(files[0]))
+                if (files != null && files.Length > 0 && UiHelper.IsValidImageExtension(files[0]))
                 {
                     e.Effect = DragDropEffects.Copy;
                     return;
@@ -198,10 +440,9 @@ namespace ProjekPL_Gabungan
             e.Effect = DragDropEffects.None;
         }
 
-        private void Dropzone_DragDrop(object sender, DragEventArgs e)
+        private void pnlDropzoneBukti_DragDrop(object sender, DragEventArgs e)
         {
             if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
-
             string[] files = (string[])e.Data.GetData(DataFormats.FileDrop);
             if (files != null && files.Length > 0)
             {
@@ -209,124 +450,102 @@ namespace ProjekPL_Gabungan
             }
         }
 
-        private bool CekFormatGambarValid(string path)
-        {
-            string ext = Path.GetExtension(path)?.ToLower() ?? "";
-            return ext == ".jpg" || ext == ".jpeg" || ext == ".png";
-        }
-
         private void MuatGambarBukti(string filePath)
         {
             if (!File.Exists(filePath)) return;
-
-            if (!CekFormatGambarValid(filePath))
+            if (!UiHelper.IsValidImageExtension(filePath))
             {
-                MessageBox.Show("Format gambar harus JPG atau PNG!", "Format Tidak Didukung", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Format gambar harus JPG atau PNG!", "Format Tidak Didukung",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             FileInfo info = new FileInfo(filePath);
             if (info.Length > 2 * 1024 * 1024)
             {
-                MessageBox.Show("Ukuran file gambar maksimal 2 MB!", "Ukuran Terlalu Besar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Ukuran file gambar maksimal 2 MB!", "Ukuran Terlalu Besar",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            try
+            Image img = UiHelper.LoadImageSafe(filePath);
+            if (img != null)
             {
-                byte[] bytes = File.ReadAllBytes(filePath);
-                using (MemoryStream ms = new MemoryStream(bytes))
-                {
-                    Image loaded = Image.FromStream(ms);
-                    picPreview.Image = new Bitmap(loaded);
-                    picPreview.Visible = true;
-                    picPreview.BringToFront();
-                    gambarTerpilihPath = filePath;
-                }
-            }
-            catch
-            {
-                MessageBox.Show("Gagal memuat file gambar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Image old = picPreviewBukti.Image;
+                picPreviewBukti.Image = img;
+                picPreviewBukti.Visible = true;
+                picPreviewBukti.BringToFront();
+                if (old != null) old.Dispose();
             }
         }
 
         private void AturTampilanTabel()
         {
-            dgvProduk.AllowUserToAddRows = false;
-            dgvProduk.AllowUserToDeleteRows = false;
-            dgvProduk.ReadOnly = true;
-            dgvProduk.RowHeadersVisible = false;
-            dgvProduk.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvProduk.MultiSelect = false;
-            dgvProduk.EnableHeadersVisualStyles = false;
-            dgvProduk.ColumnHeadersHeight = 36;
-            dgvProduk.RowTemplate.Height = 46;
-            dgvProduk.GridColor = WarnaBorder;
-            dgvProduk.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            dgvPenyesuaian.AllowUserToAddRows = false;
+            dgvPenyesuaian.AllowUserToDeleteRows = false;
+            dgvPenyesuaian.ReadOnly = true;
+            dgvPenyesuaian.RowHeadersVisible = false;
+            dgvPenyesuaian.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvPenyesuaian.MultiSelect = false;
+            dgvPenyesuaian.EnableHeadersVisualStyles = false;
+            dgvPenyesuaian.ColumnHeadersHeight = 36;
+            dgvPenyesuaian.RowTemplate.Height = 46;
+            dgvPenyesuaian.GridColor = WarnaBorder;
+            dgvPenyesuaian.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
         }
 
-        private void IsiDataAwal()
+        private static string EkstrakAlasanSingkat(RiwayatStok item)
         {
-            daftarPenyesuaian = new List<PenyesuaianItem>
-            {
-                new PenyesuaianItem { Produk = "Caffe Latte", KategoriSatuan = "Coffee - Cup", StokSaatIni = 38, JumlahKeluar = 3, Alasan = "Rusak", Tanggal = "12 Jun 2026" },
-                new PenyesuaianItem { Produk = "Dalgona Coffee", KategoriSatuan = "Coffee - Cup", StokSaatIni = 3, JumlahKeluar = 3, Alasan = "Kadaluarsa", Tanggal = "11 Jun 2026" },
-                new PenyesuaianItem { Produk = "Matcha Latte", KategoriSatuan = "Tea - Cup", StokSaatIni = 9, JumlahKeluar = 5, Alasan = "Koreksi Stok", Tanggal = "11 Jun 2026" },
-                new PenyesuaianItem { Produk = "Croissant", KategoriSatuan = "Snack - Porsi", StokSaatIni = 16, JumlahKeluar = 2, Alasan = "Rusak", Tanggal = "10 Jun 2026" },
-                new PenyesuaianItem { Produk = "Chai Tea Latte", KategoriSatuan = "Tea - Cup", StokSaatIni = 22, JumlahKeluar = 1, Alasan = "Hilang", Tanggal = "10 Jun 2026" },
-                new PenyesuaianItem { Produk = "Cappuccino", KategoriSatuan = "Coffee - Cup", StokSaatIni = 35, JumlahKeluar = 2, Alasan = "Koreksi Stok", Tanggal = "09 Jun 2026" },
-                new PenyesuaianItem { Produk = "Italian Affogato", KategoriSatuan = "Dessert - Porsi", StokSaatIni = 8, JumlahKeluar = 2, Alasan = "Kadaluarsa", Tanggal = "08 Jun 2026" }
-            };
-        }
-
-        private List<PenyesuaianItem> AmbilDataTerfilter()
-        {
-            string keyword = (txtSearch.Text ?? "").Trim().ToLower();
-            return daftarPenyesuaian.Where(p =>
-                string.IsNullOrEmpty(keyword) ||
-                p.Produk.ToLower().Contains(keyword) ||
-                p.Alasan.ToLower().Contains(keyword) ||
-                p.Tanggal.ToLower().Contains(keyword)
-            ).ToList();
+            string ket = item.Keterangan ?? "";
+            int idx = ket.IndexOf(':');
+            if (idx > 0) return ket.Substring(0, idx).Trim();
+            if (string.Equals(item.KategoriMutasi, "Penyesuaian", StringComparison.OrdinalIgnoreCase))
+                return "Koreksi Stok";
+            return string.IsNullOrWhiteSpace(ket) ? (item.KategoriMutasi ?? "-") : ket;
         }
 
         private void TampilkanDataTabel()
         {
-            dgvProduk.Rows.Clear();
-            var hasilFilter = AmbilDataTerfilter();
-            var dataHalaman = hasilFilter
-                .Skip((halamanAktif - 1) * DATA_PER_HALAMAN)
+            dgvPenyesuaian.Rows.Clear();
+
+            int totalHal = Math.Max(1, (int)Math.Ceiling((double)_daftarPenyesuaian.Count / DATA_PER_HALAMAN));
+            if (_halamanAktif > totalHal) _halamanAktif = totalHal;
+
+            List<RiwayatStok> dataHalaman = _daftarPenyesuaian
+                .Skip((_halamanAktif - 1) * DATA_PER_HALAMAN)
                 .Take(DATA_PER_HALAMAN)
                 .ToList();
 
-            foreach (var item in dataHalaman)
+            foreach (RiwayatStok item in dataHalaman)
             {
-                dgvProduk.Rows.Add(item.Produk, $"-{item.JumlahKeluar}", item.Alasan, item.Tanggal);
+                int idx = dgvPenyesuaian.Rows.Add(
+                    item.NamaMenu,
+                    item.Jumlah.ToString(),
+                    EkstrakAlasanSingkat(item),
+                    UiHelper.FormatTanggalHari(item.Tanggal));
+                dgvPenyesuaian.Rows[idx].Tag = item;
             }
 
-            int totalDisplay = string.IsNullOrWhiteSpace(txtSearch.Text) ? 36 : hasilFilter.Count;
-            lblInfoProduk.Text = $"Menampilkan {dataHalaman.Count} dari {totalDisplay} produk";
-
+            lblInfoPenyesuaian.Text = string.Format("Menampilkan {0} dari {1} catatan", dataHalaman.Count, _daftarPenyesuaian.Count);
             PerbaruiTombolHalaman();
         }
 
         private void PerbaruiTombolHalaman()
         {
-            for (int i = 0; i < tombolHalaman.Length; i++)
+            for (int i = 0; i < _tombolHalaman.Length; i++)
             {
-                var btn = tombolHalaman[i];
-                bool aktif = (i + 1) == halamanAktif;
+                Guna2Button btn = _tombolHalaman[i];
+                bool aktif = (i + 1) == _halamanAktif;
                 btn.FillColor = aktif ? WarnaUtama : Color.White;
                 btn.BorderColor = aktif ? WarnaUtama : WarnaBorder;
                 btn.ForeColor = aktif ? Color.White : WarnaTeksAbu;
-                btn.Font = BuatFont(8.5F, aktif ? FontStyle.Bold : FontStyle.Regular);
             }
         }
 
         private void SetTombolAlasanAktif(Guna2Button tombolTerpilih, string alasan)
         {
-            alasanAktif = alasan;
-            foreach (var btn in tombolAlasan)
+            _alasanAktif = alasan;
+            foreach (Guna2Button btn in _tombolAlasan)
             {
                 btn.FillColor = Color.White;
                 btn.BorderColor = WarnaBorder;
@@ -345,50 +564,44 @@ namespace ProjekPL_Gabungan
 
         private int AmbilAngka(string teks, int defaultVal)
         {
-            return int.TryParse((teks ?? "").Trim(), out int hasil) ? hasil : defaultVal;
+            int hasil;
+            return int.TryParse((teks ?? "").Trim(), out hasil) ? hasil : defaultVal;
         }
 
         private void PerbaruiPreviewStok()
         {
-            int stokSebelum = AmbilAngka(textBox1.Text, 38);
-            int jumlahKeluar = AmbilAngka(textBox3.Text, 3);
-            int stokSetelah = Math.Max(0, stokSebelum - jumlahKeluar);
+            int stokSebelum = AmbilAngka(txtStokSaatIni.Text, 0);
+            int jumlahKeluar = Math.Max(0, AmbilAngka(txtJumlahKeluar.Text, 0));
+            int stokSetelah = stokSebelum - jumlahKeluar;
 
-            label11.Text = stokSebelum.ToString();
-            label12.Text = stokSetelah.ToString();
+            lblNilaiStokSebelum.Text = stokSebelum.ToString();
+            lblNilaiStokSetelah.Text = stokSetelah.ToString();
+            lblNilaiStokSetelah.ForeColor = stokSetelah < 0 ? Color.FromArgb(185, 28, 28) : WarnaTeksGelap;
         }
 
-        private void DgvProduk_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvPenyesuaian_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (e.RowIndex < 0 || e.RowIndex >= dgvPenyesuaian.Rows.Count) return;
 
-            string namaProduk = dgvProduk.Rows[e.RowIndex].Cells[0].Value?.ToString();
-            var item = daftarPenyesuaian.FirstOrDefault(p => p.Produk == namaProduk);
+            RiwayatStok item = dgvPenyesuaian.Rows[e.RowIndex].Tag as RiwayatStok;
             if (item == null) return;
 
-            textBox2.Text = item.Produk;
-            textBox1.Text = item.StokSaatIni.ToString();
-            textBox3.Text = item.JumlahKeluar.ToString();
-            label7.Text = item.Produk;
-            label8.Text = item.KategoriSatuan;
-
-            var btnAlasan = tombolAlasan.FirstOrDefault(b => b.Text.Equals(item.Alasan, StringComparison.OrdinalIgnoreCase));
-            if (btnAlasan != null)
-                SetTombolAlasanAktif(btnAlasan, item.Alasan);
-
-            PerbaruiPreviewStok();
+            if (_daftarProduk.Any(m => m.IdMenu == item.IdMenu))
+            {
+                cmbPilihProduk.SelectedValue = item.IdMenu;
+            }
         }
 
-        private void DgvProduk_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        private void dgvPenyesuaian_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (e.RowIndex < 0 || e.RowIndex >= dgvPenyesuaian.Rows.Count) return;
 
             if (e.ColumnIndex == 0)
             {
                 e.PaintBackground(e.CellBounds, true);
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-                string namaProduk = e.Value?.ToString() ?? "";
+                string namaProduk = e.Value != null ? e.Value.ToString() : "";
                 int iconSize = 28;
                 int iconX = e.CellBounds.Left + 6;
                 int iconY = e.CellBounds.Top + (e.CellBounds.Height - iconSize) / 2;
@@ -417,7 +630,7 @@ namespace ProjekPL_Gabungan
             else if (e.ColumnIndex == 1)
             {
                 e.PaintBackground(e.CellBounds, true);
-                string teksJumlah = e.Value?.ToString() ?? "";
+                string teksJumlah = e.Value != null ? e.Value.ToString() : "";
                 using (Font fJumlah = BuatFont(9F, FontStyle.Bold))
                 {
                     TextRenderer.DrawText(e.Graphics, teksJumlah, fJumlah,
@@ -430,7 +643,7 @@ namespace ProjekPL_Gabungan
                 e.PaintBackground(e.CellBounds, true);
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-                string alasan = e.Value?.ToString() ?? "";
+                string alasan = e.Value != null ? e.Value.ToString() : "";
                 Color bgBadge = Color.FromArgb(254, 226, 226);
                 Color fgBadge = Color.FromArgb(185, 28, 28);
 
@@ -480,17 +693,15 @@ namespace ProjekPL_Gabungan
             return path;
         }
 
-        // ================= EVENT BAWAAN DESIGNER & NAVIGASI =================
-
         private void btnClose_Click(object sender, EventArgs e)
         {
             FormLogin.Keluar();
         }
 
-        private void panel2_Paint(object sender, PaintEventArgs e)
+        private void pnlDropzoneBukti_Paint(object sender, PaintEventArgs e)
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            Rectangle rect = new Rectangle(1, 1, panel2.Width - 3, panel2.Height - 3);
+            Rectangle rect = new Rectangle(1, 1, pnlDropzoneBukti.Width - 3, pnlDropzoneBukti.Height - 3);
             using (GraphicsPath path = BuatRoundedRect(rect, 10))
             using (Pen dashPen = new Pen(Color.FromArgb(157, 182, 195), 2f))
             {
@@ -499,23 +710,20 @@ namespace ProjekPL_Gabungan
             }
         }
 
-        private void lblDeskripsi_Click(object sender, EventArgs e) { }
-        private void lblIdProduk_Click(object sender, EventArgs e) { }
-
-        private void label4_Click(object sender, EventArgs e)
+        private void btnTambahJumlah_Click(object sender, EventArgs e)
         {
-            int stokSaatIni = AmbilAngka(textBox1.Text, 38);
-            int jumlah = AmbilAngka(textBox3.Text, 1);
+            int stokSaatIni = AmbilAngka(txtStokSaatIni.Text, 0);
+            int jumlah = AmbilAngka(txtJumlahKeluar.Text, 0);
             if (jumlah < stokSaatIni)
             {
-                textBox3.Text = (jumlah + 1).ToString();
+                txtJumlahKeluar.Text = (jumlah + 1).ToString();
                 PerbaruiPreviewStok();
             }
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private void btnKembaliRiwayat_Click(object sender, EventArgs e)
         {
-            var frm = new FormRiwayatStok();
+            FormRiwayatStok frm = new FormRiwayatStok();
             frm.StartPosition = FormStartPosition.Manual;
             frm.Location = this.Location;
             frm.Size = this.Size;

@@ -2,48 +2,34 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using Guna.UI2.WinForms;
+using ProjekPL_Gabungan.Models;
+using ProjekPL_Gabungan.Services;
+using ProjekPL_Gabungan.Utils;
 
 namespace ProjekPL_Gabungan
 {
     public partial class FormRiwayatStok : Form
     {
-        public class RiwayatStokItem
-        {
-            public string Id { get; set; }
-            public string TanggalSingkat { get; set; }
-            public string Jam { get; set; }
-            public string WaktuLengkap { get; set; }
-            public string Petugas { get; set; }
-            public string NamaProduk { get; set; }
-            public string Kategori { get; set; }
-            public string Satuan { get; set; }
-            public string Jenis { get; set; }
-            public string KategoriFilter { get; set; }
-            public int Perubahan { get; set; }
-            public int StokSebelum { get; set; }
-            public int StokSesudah { get; set; }
-            public int StokMinimum { get; set; }
-            public string Keterangan { get; set; }
-            public string Referensi { get; set; }
-            public string CatatanDetail { get; set; }
-        }
+        private readonly StokService _stokService = new StokService();
+        private readonly ProdukService _produkService = new ProdukService();
 
-        private List<RiwayatStokItem> daftarRiwayat = new List<RiwayatStokItem>();
-        private RiwayatStokItem itemTerpilih;
-        private string filterJenisAktif = "Semua";
-        private int indeksPeriode = 0;
-        private readonly string[] daftarPeriode = { "7 hari terakhir", "30 hari terakhir", "Semua waktu" };
-        private int halamanAktif = 1;
+        private List<RiwayatStok> _daftarRiwayat = new List<RiwayatStok>();
+        private RiwayatStok _itemTerpilih;
+        private string _filterKategoriAktif = "Semua";
+        private int _indeksPeriode = 2;
+        private readonly string[] _daftarPeriode = { "7 hari terakhir", "30 hari terakhir", "Semua waktu" };
+        private int _halamanAktif = 1;
         private const int DATA_PER_HALAMAN = 7;
-        private bool sudahDimuat = false;
+        private bool _sudahDimuat;
 
-        private Guna2Button[] tombolFilterKategori;
-        private Guna2Button[] tombolHalaman;
+        private readonly Guna2Button[] _tombolFilterKategori;
+        private readonly Guna2Button[] _tombolHalaman;
 
         private static readonly Color WarnaUtama = Color.FromArgb(29, 64, 82);
         private static readonly Color WarnaBorder = Color.FromArgb(213, 224, 229);
@@ -57,7 +43,7 @@ namespace ProjekPL_Gabungan
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.None;
 
-            tombolFilterKategori = new[]
+            _tombolFilterKategori = new[]
             {
                 btnFilterSemua,
                 btnFilterMasuk,
@@ -66,20 +52,22 @@ namespace ProjekPL_Gabungan
                 btnFilterPenyesuaian
             };
 
-            tombolHalaman = new[]
+            _tombolHalaman = new[]
             {
-                btnPage1,
-                btnpage2,
-                btnPage3
+                btnHalaman1,
+                btnHalaman2,
+                btnHalaman3
             };
 
             HubungkanEvent();
             this.Load += FormRiwayatStok_Load;
-            this.FormClosed += (s, e) =>
-            {
-                if (!FormLogin.SedangBerpindah && !FormLogin.SedangKeluar)
-                    FormLogin.Instance.Show();
-            };
+            this.FormClosed += FormRiwayatStok_FormClosed;
+        }
+
+        private void FormRiwayatStok_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            if (!FormLogin.SedangBerpindah && !FormLogin.SedangKeluar)
+                FormLogin.Keluar();
         }
 
         private Font BuatFont(float size, FontStyle style = FontStyle.Regular)
@@ -90,282 +78,280 @@ namespace ProjekPL_Gabungan
 
         private void FormRiwayatStok_Load(object sender, EventArgs e)
         {
-            if (sudahDimuat) return;
-            sudahDimuat = true;
+            if (_sudahDimuat) return;
+            _sudahDimuat = true;
+
+            lblTanggal.Text = DateTime.Now.ToString("dd MMMM yyyy", new CultureInfo("id-ID"));
+            btnFilterPeriode.Text = _daftarPeriode[_indeksPeriode];
 
             AturTampilanTabel();
-            IsiDataAwalFigma();
-            TampilkanDataTabel();
-            UpdateKartuStatistik();
+            MuatSemuaData();
+        }
 
-            if (daftarRiwayat.Count > 0)
-                TampilkanDetailPerubahan(daftarRiwayat[0]);
+        private void MuatSemuaData()
+        {
+            UpdateKartuStatistik();
+            MuatDataRiwayat();
         }
 
         private void HubungkanEvent()
         {
-            btnDashboard.Click += (s, e) => FormLogin.Buka(this, new FormDashboard());
-            btnAddKasir.Click += (s, e) => FormLogin.Buka(this, new FormTambahKasir());
-            btnTambahProduk.Click += (s, e) => FormLogin.Buka(this, new FormTambahProduk());
+            btnDashboard.Click += btnDashboard_Click;
+            btnAddKasir.Click += btnAddKasir_Click;
+            btnTambahProduk.Click += btnTambahProduk_Click;
+            btnLogout.Click += btnLogout_Click;
 
-            btnLogout.Click += (s, e) =>
+            foreach (Guna2Button btn in _tombolFilterKategori)
             {
-                if (MessageBox.Show("Kembali ke halaman login?", "Konfirmasi Logout", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                    FormLogin.Buka(this, FormLogin.Instance);
-            };
-
-            // Tombol filter kategori
-            foreach (var btn in tombolFilterKategori)
-            {
-                string kategoriTarget = btn.Text.Trim();
-                btn.Click += (s, e) => SetTombolFilterAktif(btn, kategoriTarget);
+                Guna2Button currentBtn = btn;
+                string kategoriTarget = currentBtn.Text.Trim();
+                currentBtn.Click += (s, e) => SetTombolFilterAktif(currentBtn, kategoriTarget);
             }
 
-            // Tombol filter periode
-            btnFilterPeriode.Click += (s, e) =>
+            btnFilterPeriode.Click += btnFilterPeriode_Click;
+            btnCatatBarangMasuk.Click += btnCatatBarangMasuk_Click;
+            btnBatalkanPerubahan.Click += btnBatalkanPerubahan_Click;
+
+            btnHalamanSebelumnya.Click += btnHalamanSebelumnya_Click;
+            btnHalaman1.Click += btnHalaman1_Click;
+            btnHalaman2.Click += btnHalaman2_Click;
+            btnHalaman3.Click += btnHalaman3_Click;
+            btnHalamanSelanjutnya.Click += btnHalamanSelanjutnya_Click;
+
+            txtSearch.TextChanged += txtSearch_TextChanged;
+            dgvRiwayatStok.CellClick += dgvRiwayatStok_CellClick;
+            dgvRiwayatStok.CellPainting += dgvRiwayatStok_CellPainting;
+        }
+
+        private void btnDashboard_Click(object sender, EventArgs e)
+        {
+            FormLogin.Buka(this, new FormDashboard());
+        }
+
+        private void btnAddKasir_Click(object sender, EventArgs e)
+        {
+            FormLogin.Buka(this, new FormTambahKasir());
+        }
+
+        private void btnTambahProduk_Click(object sender, EventArgs e)
+        {
+            FormLogin.Buka(this, new FormTambahProduk());
+        }
+
+        private void btnLogout_Click(object sender, EventArgs e)
+        {
+            if (MessageBox.Show("Kembali ke halaman login?", "Konfirmasi Logout",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                indeksPeriode = (indeksPeriode + 1) % daftarPeriode.Length;
-                btnFilterPeriode.Text = daftarPeriode[indeksPeriode];
-                halamanAktif = 1;
+                FormLogin.Logout(this);
+            }
+        }
+
+        private void btnFilterPeriode_Click(object sender, EventArgs e)
+        {
+            _indeksPeriode = (_indeksPeriode + 1) % _daftarPeriode.Length;
+            btnFilterPeriode.Text = _daftarPeriode[_indeksPeriode];
+            _halamanAktif = 1;
+            MuatDataRiwayat();
+        }
+
+        private void btnHalamanSebelumnya_Click(object sender, EventArgs e)
+        {
+            if (_halamanAktif > 1)
+            {
+                _halamanAktif--;
                 TampilkanDataTabel();
-            };
+            }
+        }
 
-            // Aksi utama
-            btnCatatBarangMasuk.Click += BtnCatatBarangMasuk_Click;
-            btnBatalkanPerubahan.Click += BtnBatalkanPerubahan_Click;
+        private void btnHalaman1_Click(object sender, EventArgs e)
+        {
+            _halamanAktif = 1;
+            TampilkanDataTabel();
+        }
 
-            // Pagination
-            btnPrefProduk.Click += (s, e) =>
+        private void btnHalaman2_Click(object sender, EventArgs e)
+        {
+            _halamanAktif = 2;
+            TampilkanDataTabel();
+        }
+
+        private void btnHalaman3_Click(object sender, EventArgs e)
+        {
+            _halamanAktif = 3;
+            TampilkanDataTabel();
+        }
+
+        private void btnHalamanSelanjutnya_Click(object sender, EventArgs e)
+        {
+            int totalHal = Math.Max(1, (int)Math.Ceiling((double)_daftarRiwayat.Count / DATA_PER_HALAMAN));
+            if (_halamanAktif < totalHal)
             {
-                if (halamanAktif > 1)
-                {
-                    halamanAktif--;
-                    TampilkanDataTabel();
-                }
-            };
-
-            btnPage1.Click += (s, e) => { halamanAktif = 1; TampilkanDataTabel(); };
-            btnpage2.Click += (s, e) => { halamanAktif = 2; TampilkanDataTabel(); };
-            btnPage3.Click += (s, e) => { halamanAktif = 3; TampilkanDataTabel(); };
-
-            btnNextProduk.Click += (s, e) =>
-            {
-                int totalHal = Math.Max(1, (int)Math.Ceiling((double)AmbilDataTerfilter().Count / DATA_PER_HALAMAN));
-                if (halamanAktif < totalHal)
-                {
-                    halamanAktif++;
-                    TampilkanDataTabel();
-                }
-            };
-
-            // Search bar (menggunakan PlaceholderText bawaan Guna2TextBox)
-            txtSearch.TextChanged += (s, e) =>
-            {
-                halamanAktif = 1;
+                _halamanAktif++;
                 TampilkanDataTabel();
-            };
+            }
+        }
 
-            // DataGridView
-            dvgRiwayat.CellClick += GridRiwayat_CellClick;
-            dvgRiwayat.CellPainting += GridRiwayat_CellPainting;
+        private void txtSearch_TextChanged(object sender, EventArgs e)
+        {
+            _halamanAktif = 1;
+            MuatDataRiwayat();
         }
 
         private void AturTampilanTabel()
         {
-            dvgRiwayat.AllowUserToAddRows = false;
-            dvgRiwayat.AllowUserToDeleteRows = false;
-            dvgRiwayat.ReadOnly = true;
-            dvgRiwayat.RowHeadersVisible = false;
-            dvgRiwayat.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dvgRiwayat.MultiSelect = false;
+            dgvRiwayatStok.AllowUserToAddRows = false;
+            dgvRiwayatStok.AllowUserToDeleteRows = false;
+            dgvRiwayatStok.ReadOnly = true;
+            dgvRiwayatStok.RowHeadersVisible = false;
+            dgvRiwayatStok.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvRiwayatStok.MultiSelect = false;
 
-            dvgRiwayat.RowTemplate.Height = 52;
-            dvgRiwayat.ColumnHeadersHeight = 36;
-            dvgRiwayat.EnableHeadersVisualStyles = false;
-            dvgRiwayat.BackgroundColor = Color.White;
-            dvgRiwayat.GridColor = WarnaBorder;
-            dvgRiwayat.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            dvgRiwayat.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            dgvRiwayatStok.RowTemplate.Height = 52;
+            dgvRiwayatStok.ColumnHeadersHeight = 36;
+            dgvRiwayatStok.EnableHeadersVisualStyles = false;
+            dgvRiwayatStok.BackgroundColor = Color.White;
+            dgvRiwayatStok.GridColor = WarnaBorder;
+            dgvRiwayatStok.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            dgvRiwayatStok.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
 
             Color headerBg = Color.FromArgb(27, 54, 71);
             Color altBg = Color.FromArgb(247, 250, 251);
             Color selBg = Color.FromArgb(232, 240, 245);
 
-            dvgRiwayat.ColumnHeadersDefaultCellStyle.BackColor = headerBg;
-            dvgRiwayat.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
-            dvgRiwayat.ColumnHeadersDefaultCellStyle.SelectionBackColor = headerBg;
-            dvgRiwayat.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
-            dvgRiwayat.ColumnHeadersDefaultCellStyle.Font = BuatFont(8.2F, FontStyle.Bold);
+            dgvRiwayatStok.ColumnHeadersDefaultCellStyle.BackColor = headerBg;
+            dgvRiwayatStok.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvRiwayatStok.ColumnHeadersDefaultCellStyle.SelectionBackColor = headerBg;
+            dgvRiwayatStok.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
+            dgvRiwayatStok.ColumnHeadersDefaultCellStyle.Font = BuatFont(8.2F, FontStyle.Bold);
 
-            dvgRiwayat.DefaultCellStyle.Font = BuatFont(9F, FontStyle.Regular);
-            dvgRiwayat.DefaultCellStyle.ForeColor = WarnaTeksGelap;
-            dvgRiwayat.DefaultCellStyle.BackColor = Color.White;
-            dvgRiwayat.DefaultCellStyle.SelectionBackColor = selBg;
-            dvgRiwayat.DefaultCellStyle.SelectionForeColor = WarnaTeksGelap;
+            dgvRiwayatStok.DefaultCellStyle.Font = BuatFont(9F, FontStyle.Regular);
+            dgvRiwayatStok.DefaultCellStyle.ForeColor = WarnaTeksGelap;
+            dgvRiwayatStok.DefaultCellStyle.BackColor = Color.White;
+            dgvRiwayatStok.DefaultCellStyle.SelectionBackColor = selBg;
+            dgvRiwayatStok.DefaultCellStyle.SelectionForeColor = WarnaTeksGelap;
 
-            dvgRiwayat.AlternatingRowsDefaultCellStyle.BackColor = altBg;
-            dvgRiwayat.AlternatingRowsDefaultCellStyle.ForeColor = WarnaTeksGelap;
-            dvgRiwayat.AlternatingRowsDefaultCellStyle.SelectionBackColor = selBg;
-            dvgRiwayat.AlternatingRowsDefaultCellStyle.SelectionForeColor = WarnaTeksGelap;
+            dgvRiwayatStok.AlternatingRowsDefaultCellStyle.BackColor = altBg;
+            dgvRiwayatStok.AlternatingRowsDefaultCellStyle.ForeColor = WarnaTeksGelap;
+            dgvRiwayatStok.AlternatingRowsDefaultCellStyle.SelectionBackColor = selBg;
+            dgvRiwayatStok.AlternatingRowsDefaultCellStyle.SelectionForeColor = WarnaTeksGelap;
 
-            dvgRiwayat.ThemeStyle.HeaderStyle.BackColor = headerBg;
-            dvgRiwayat.ThemeStyle.HeaderStyle.ForeColor = Color.White;
-            dvgRiwayat.ThemeStyle.RowsStyle.BackColor = Color.White;
-            dvgRiwayat.ThemeStyle.RowsStyle.SelectionBackColor = selBg;
-            dvgRiwayat.ThemeStyle.RowsStyle.SelectionForeColor = WarnaTeksGelap;
-            dvgRiwayat.ThemeStyle.AlternatingRowsStyle.BackColor = altBg;
-            dvgRiwayat.ThemeStyle.AlternatingRowsStyle.SelectionBackColor = selBg;
-            dvgRiwayat.ThemeStyle.AlternatingRowsStyle.SelectionForeColor = WarnaTeksGelap;
+            dgvRiwayatStok.ThemeStyle.HeaderStyle.BackColor = headerBg;
+            dgvRiwayatStok.ThemeStyle.HeaderStyle.ForeColor = Color.White;
+            dgvRiwayatStok.ThemeStyle.RowsStyle.BackColor = Color.White;
+            dgvRiwayatStok.ThemeStyle.RowsStyle.SelectionBackColor = selBg;
+            dgvRiwayatStok.ThemeStyle.RowsStyle.SelectionForeColor = WarnaTeksGelap;
+            dgvRiwayatStok.ThemeStyle.AlternatingRowsStyle.BackColor = altBg;
+            dgvRiwayatStok.ThemeStyle.AlternatingRowsStyle.SelectionBackColor = selBg;
+            dgvRiwayatStok.ThemeStyle.AlternatingRowsStyle.SelectionForeColor = WarnaTeksGelap;
         }
 
-        private void IsiDataAwalFigma()
+        private void MuatDataRiwayat()
         {
-            daftarRiwayat = new List<RiwayatStokItem>
+            string keyword = (txtSearch.Text ?? "").Trim();
+            string kategori = string.Equals(_filterKategoriAktif, "Semua", StringComparison.OrdinalIgnoreCase)
+                ? null
+                : _filterKategoriAktif;
+
+            DateTime? startDate = null;
+            DateTime? endDate = null;
+            if (_indeksPeriode == 0)
             {
-                new RiwayatStokItem
-                {
-                    Id = "MVT-0112", TanggalSingkat = "12 Jun", Jam = "10:24",
-                    WaktuLengkap = "12 June, 2026, 10:24", Petugas = "Habib (Kasir)",
-                    NamaProduk = "Caffe Latte", Kategori = "Coffee", Satuan = "Cup",
-                    Jenis = "Keluar", KategoriFilter = "Barang Keluar",
-                    Perubahan = -2, StokSebelum = 40, StokSesudah = 38, StokMinimum = 5,
-                    Keterangan = "Terjual (TRX-045)", Referensi = "TRX-045",
-                    CatatanDetail = "Otomatis dari penjualan"
-                },
-                new RiwayatStokItem
-                {
-                    Id = "MVT-0111", TanggalSingkat = "12 Jun", Jam = "09:45",
-                    WaktuLengkap = "12 June, 2026, 09:45", Petugas = "Habib (Kasir)",
-                    NamaProduk = "Chai Tea Latte", Kategori = "Tea", Satuan = "Cup",
-                    Jenis = "Keluar", KategoriFilter = "Barang Keluar",
-                    Perubahan = -1, StokSebelum = 22, StokSesudah = 21, StokMinimum = 5,
-                    Keterangan = "Terjual (TRX-044)", Referensi = "TRX-044",
-                    CatatanDetail = "Otomatis dari penjualan"
-                },
-                new RiwayatStokItem
-                {
-                    Id = "MVT-0110", TanggalSingkat = "12 Jun", Jam = "08:10",
-                    WaktuLengkap = "12 June, 2026, 08:10", Petugas = "Admin Gudang",
-                    NamaProduk = "Croissant", Kategori = "Snack", Satuan = "Porsi",
-                    Jenis = "Masuk", KategoriFilter = "Barang Masuk",
-                    Perubahan = 24, StokSebelum = 12, StokSesudah = 36, StokMinimum = 5,
-                    Keterangan = "Restock supplier", Referensi = "PO-2026-019",
-                    CatatanDetail = "Restock rutin pagi hari"
-                },
-                new RiwayatStokItem
-                {
-                    Id = "MVT-0109", TanggalSingkat = "11 Jun", Jam = "16:40",
-                    WaktuLengkap = "11 June, 2026, 16:40", Petugas = "Habib (Kasir)",
-                    NamaProduk = "Dalgona Coffee", Kategori = "Coffee", Satuan = "Cup",
-                    Jenis = "Keluar", KategoriFilter = "Penyesuaian",
-                    Perubahan = -3, StokSebelum = 3, StokSesudah = 0, StokMinimum = 5,
-                    Keterangan = "Rusak / kadaluarsa", Referensi = "ADJ-014",
-                    CatatanDetail = "Bahan susu kedaluwarsa"
-                },
-                new RiwayatStokItem
-                {
-                    Id = "MVT-0108", TanggalSingkat = "11 Jun", Jam = "14:05",
-                    WaktuLengkap = "11 June, 2026, 14:05", Petugas = "Admin",
-                    NamaProduk = "Cappuccino", Kategori = "Coffee", Satuan = "Cup",
-                    Jenis = "Masuk", KategoriFilter = "Produk Baru",
-                    Perubahan = 35, StokSebelum = 0, StokSesudah = 35, StokMinimum = 5,
-                    Keterangan = "Produk baru ditambahkan", Referensi = "PRD-005",
-                    CatatanDetail = "Stok awal menu baru"
-                },
-                new RiwayatStokItem
-                {
-                    Id = "MVT-0107", TanggalSingkat = "11 Jun", Jam = "11:30",
-                    WaktuLengkap = "11 June, 2026, 11:30", Petugas = "Admin",
-                    NamaProduk = "Matcha Latte", Kategori = "Tea", Satuan = "Cup",
-                    Jenis = "Keluar", KategoriFilter = "Penyesuaian",
-                    Perubahan = -5, StokSebelum = 9, StokSesudah = 4, StokMinimum = 5,
-                    Keterangan = "Penyesuaian stok", Referensi = "OPN-008",
-                    CatatanDetail = "Selisih stock opname mingguan"
-                },
-                new RiwayatStokItem
-                {
-                    Id = "MVT-0106", TanggalSingkat = "10 Jun", Jam = "15:20",
-                    WaktuLengkap = "10 June, 2026, 15:20", Petugas = "Admin Gudang",
-                    NamaProduk = "Caffe Latte", Kategori = "Coffee", Satuan = "Cup",
-                    Jenis = "Masuk", KategoriFilter = "Barang Masuk",
-                    Perubahan = 30, StokSebelum = 12, StokSesudah = 42, StokMinimum = 5,
-                    Keterangan = "Restock supplier", Referensi = "PO-2026-018",
-                    CatatanDetail = "Pengiriman biji kopi & susu"
-                }
-            };
-        }
+                startDate = DateTime.Today.AddDays(-6);
+                endDate = DateTime.Today;
+            }
+            else if (_indeksPeriode == 1)
+            {
+                startDate = DateTime.Today.AddDays(-29);
+                endDate = DateTime.Today;
+            }
 
-        private List<RiwayatStokItem> AmbilDataTerfilter()
-        {
-            string keyword = (txtSearch.Text ?? "").Trim().ToLower();
+            ServiceResult<List<RiwayatStok>> res = _stokService.GetRiwayatStok(
+                string.IsNullOrEmpty(keyword) ? null : keyword,
+                kategori,
+                startDate,
+                endDate);
 
-            return daftarRiwayat.Where(r =>
-                (filterJenisAktif == "Semua" || r.KategoriFilter.Equals(filterJenisAktif, StringComparison.OrdinalIgnoreCase)) &&
-                (string.IsNullOrEmpty(keyword) ||
-                 r.Id.ToLower().Contains(keyword) ||
-                 r.NamaProduk.ToLower().Contains(keyword) ||
-                 r.Kategori.ToLower().Contains(keyword) ||
-                 r.Keterangan.ToLower().Contains(keyword))
-            ).ToList();
+            if (!res.Sukses)
+            {
+                MessageBox.Show(res.Pesan, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            _daftarRiwayat = res.Data ?? new List<RiwayatStok>();
+            TampilkanDataTabel();
+
+            if (_daftarRiwayat.Count > 0)
+            {
+                TampilkanDetailPerubahan(_daftarRiwayat[0]);
+            }
+            else
+            {
+                KosongkanDetailPerubahan();
+            }
         }
 
         private void TampilkanDataTabel()
         {
-            dvgRiwayat.Rows.Clear();
-            var hasilFilter = AmbilDataTerfilter();
-            var dataHalaman = hasilFilter
-                .Skip((halamanAktif - 1) * DATA_PER_HALAMAN)
+            dgvRiwayatStok.Rows.Clear();
+
+            int totalHal = Math.Max(1, (int)Math.Ceiling((double)_daftarRiwayat.Count / DATA_PER_HALAMAN));
+            if (_halamanAktif > totalHal) _halamanAktif = totalHal;
+
+            List<RiwayatStok> dataHalaman = _daftarRiwayat
+                .Skip((_halamanAktif - 1) * DATA_PER_HALAMAN)
                 .Take(DATA_PER_HALAMAN)
                 .ToList();
 
-            foreach (var r in dataHalaman)
+            foreach (RiwayatStok r in dataHalaman)
             {
-                string jumlahTeks = r.Perubahan > 0 ? $"+{r.Perubahan}" : r.Perubahan.ToString();
-                string stokTeks = $"{r.StokSebelum} → {r.StokSesudah}";
-                dvgRiwayat.Rows.Add(r.Id, r.TanggalSingkat, r.NamaProduk, r.Jenis, jumlahTeks, stokTeks, r.Keterangan, "Detail");
+                string jumlahTeks = r.Jumlah > 0 ? "+" + r.Jumlah : r.Jumlah.ToString();
+                string stokTeks = r.StokSebelum + " → " + r.StokAkhir;
+                int idx = dgvRiwayatStok.Rows.Add(
+                    r.KodeMutasi,
+                    UiHelper.FormatTanggalSingkat(r.Tanggal),
+                    r.NamaMenu,
+                    r.Jenis,
+                    jumlahTeks,
+                    stokTeks,
+                    r.Keterangan ?? "-",
+                    "Detail");
+                dgvRiwayatStok.Rows[idx].Tag = r;
             }
 
-            int totalCatatan = Math.Max(86, 79 + hasilFilter.Count);
-            lblInfoRiwayat.Text = $"Menampilkan {dataHalaman.Count} dari {totalCatatan} catatan";
-
+            lblInfoRiwayat.Text = string.Format("Menampilkan {0} dari {1} catatan", dataHalaman.Count, _daftarRiwayat.Count);
             PerbaruiTombolHalaman();
         }
 
         private void PerbaruiTombolHalaman()
         {
-            for (int i = 0; i < tombolHalaman.Length; i++)
+            for (int i = 0; i < _tombolHalaman.Length; i++)
             {
-                var btn = tombolHalaman[i];
-                bool aktif = (i + 1) == halamanAktif;
+                Guna2Button btn = _tombolHalaman[i];
+                bool aktif = (i + 1) == _halamanAktif;
                 btn.FillColor = aktif ? WarnaUtama : Color.White;
                 btn.BorderColor = aktif ? WarnaUtama : WarnaBorder;
                 btn.ForeColor = aktif ? Color.White : WarnaTeksAbu;
-                btn.Font = BuatFont(8.5F, aktif ? FontStyle.Bold : FontStyle.Regular);
             }
         }
 
         private void UpdateKartuStatistik()
         {
-            int tambahanMasuk = daftarRiwayat.Where(r => r.Perubahan > 0).Sum(r => r.Perubahan) - 89;
-            int tambahanKeluar = daftarRiwayat.Where(r => r.Perubahan < 0).Sum(r => Math.Abs(r.Perubahan)) - 11;
+            ServiceResult<StokSummary> res = _stokService.GetStokSummary();
+            if (!res.Sukses || res.Data == null) return;
 
-            int totalMasuk = 312 + tambahanMasuk;
-            int totalKeluar = 248 + tambahanKeluar;
-            int hariIni = 8 + Math.Max(0, daftarRiwayat.Count - 7);
-            int menipis = Math.Max(3, daftarRiwayat.Count(r => r.StokSesudah <= r.StokMinimum));
-
-            lblValCard1.Text = $"+{totalMasuk}";
-            lblValCard2.Text = $"-{totalKeluar}";
-            lblValCard3.Text = hariIni.ToString();
-            lblValCard4.Text = $"{menipis} produk";
+            lblNilaiTotalMasuk.Text = "+" + res.Data.TotalMasukBulanIni;
+            lblNilaiTotalKeluar.Text = "-" + res.Data.TotalKeluarBulanIni;
+            lblNilaiPerubahanHariIni.Text = res.Data.PerubahanHariIni.ToString();
+            lblNilaiStokMenipis.Text = res.Data.JumlahStokMenipis + " produk";
         }
 
         private void SetTombolFilterAktif(Guna2Button tombolAktif, string filter)
         {
-            filterJenisAktif = filter;
-            halamanAktif = 1;
+            _filterKategoriAktif = filter;
+            _halamanAktif = 1;
 
-            foreach (var btn in tombolFilterKategori)
+            foreach (Guna2Button btn in _tombolFilterKategori)
             {
                 btn.FillColor = Color.White;
                 btn.BorderColor = WarnaBorder;
@@ -381,66 +367,81 @@ namespace ProjekPL_Gabungan
                 tombolAktif.Font = BuatFont(8.5F, FontStyle.Bold);
             }
 
-            TampilkanDataTabel();
+            MuatDataRiwayat();
         }
 
-        private void TampilkanDetailPerubahan(RiwayatStokItem item)
+        private void KosongkanDetailPerubahan()
+        {
+            _itemTerpilih = null;
+            btnKodeMutasiDetail.Text = "-";
+            lblDetailWaktu.Text = "Waktu: -";
+            lblDetailPetugas.Text = "Petugas: -";
+            lblNamaProdukDetail.Text = "Belum ada data";
+            lblDetailKategori.Text = "-";
+            btnJenisMutasiDetail.Text = "-";
+            lblNilaiStokSebelum.Text = "0";
+            lblNilaiPerubahan.Text = "0";
+            lblNilaiStokSesudah.Text = "0";
+            lblNilaiReferensi.Text = "-";
+            lblDetailCatatan.Text = "-";
+            lblInfoStokMin.Text = "-";
+        }
+
+        private void TampilkanDetailPerubahan(RiwayatStok item)
         {
             if (item == null) return;
-            itemTerpilih = item;
+            _itemTerpilih = item;
 
-            lbldetailID.Text = item.Id;
-            lblDetailWaktu.Text = $"Waktu: {item.WaktuLengkap}";
-            lblDetailPetugas.Text = $"Petugas: {item.Petugas}";
-            lblNamaproduk.Text = item.NamaProduk;
-            lblDetailKategori.Text = $"{item.Kategori} • {item.Satuan}";
+            btnKodeMutasiDetail.Text = item.KodeMutasi ?? "-";
+            lblDetailWaktu.Text = "Waktu: " + UiHelper.FormatWaktuLengkap(item.Tanggal);
+            lblDetailPetugas.Text = "Petugas: " + (string.IsNullOrWhiteSpace(item.NamaUser) ? "-" : item.NamaUser);
+            lblNamaProdukDetail.Text = item.NamaMenu ?? "-";
+            lblDetailKategori.Text = (item.KodeMenu ?? "-") + " • " + (item.KategoriMutasi ?? "-");
 
-            bool masuk = item.Jenis == "Masuk";
+            bool masuk = string.Equals(item.Jenis, "Masuk", StringComparison.OrdinalIgnoreCase);
             Color badgeBg = masuk ? Color.FromArgb(209, 250, 229) : Color.FromArgb(254, 226, 226);
             Color badgeFg = masuk ? Color.FromArgb(21, 128, 61) : Color.FromArgb(185, 28, 28);
-            lblDetailJenis.Text = masuk ? "↓ Masuk" : "↑ Keluar";
-            lblDetailJenis.FillColor = badgeBg;
-            lblDetailJenis.HoverState.FillColor = badgeBg;
-            lblDetailJenis.PressedColor = badgeBg;
-            lblDetailJenis.ForeColor = badgeFg;
+            btnJenisMutasiDetail.Text = masuk ? "↓ Masuk" : "↑ Keluar";
+            btnJenisMutasiDetail.FillColor = badgeBg;
+            btnJenisMutasiDetail.HoverState.FillColor = badgeBg;
+            btnJenisMutasiDetail.PressedColor = badgeBg;
+            btnJenisMutasiDetail.ForeColor = badgeFg;
 
-            lblDetailstokSebelum.Text = item.StokSebelum.ToString();
-
-            lblDeyailPerubahanVal.Text = item.Perubahan > 0 ? $"+{item.Perubahan}" : item.Perubahan.ToString();
-            lblDeyailPerubahanVal.ForeColor = item.Perubahan > 0
+            lblNilaiStokSebelum.Text = item.StokSebelum.ToString();
+            lblNilaiPerubahan.Text = item.Jumlah > 0 ? "+" + item.Jumlah : item.Jumlah.ToString();
+            lblNilaiPerubahan.ForeColor = item.Jumlah > 0
                 ? Color.FromArgb(21, 128, 61)
                 : Color.FromArgb(185, 28, 28);
 
-            lblDetailStokSesudah.Text = item.StokSesudah.ToString();
-            lblDetailreferensi.Text = item.Referensi;
-            lblDetailCatatan.Text = item.CatatanDetail;
+            lblNilaiStokSesudah.Text = item.StokAkhir.ToString();
+            lblNilaiReferensi.Text = item.KodeMutasi ?? "-";
+            lblDetailCatatan.Text = string.IsNullOrWhiteSpace(item.Keterangan) ? "-" : item.Keterangan;
 
-            if (item.StokSesudah <= 0)
-                lblInfoStokMin.Text = $"Stok minimum {item.StokMinimum}. Stok habis, segera restock!";
-            else if (item.StokSesudah <= item.StokMinimum)
-                lblInfoStokMin.Text = $"Stok minimum {item.StokMinimum}. Stok mulai menipis!";
+            string statusAkhir = Models.Menu.HitungStatusStok(item.StokAkhir);
+            if (statusAkhir == "Habis")
+                lblInfoStokMin.Text = "Status: Habis. Segera lakukan restock!";
+            else if (statusAkhir == "Menipis")
+                lblInfoStokMin.Text = "Status: Menipis (stok < 10). Pertimbangkan restock.";
             else
-                lblInfoStokMin.Text = $"Stok minimum {item.StokMinimum}. Stok masih aman.";
+                lblInfoStokMin.Text = "Status: Tersedia. Stok masih aman.";
         }
 
-        private void GridRiwayat_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvRiwayatStok_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (e.RowIndex < 0 || e.RowIndex >= dgvRiwayatStok.Rows.Count) return;
 
-            string idTerpilih = dvgRiwayat.Rows[e.RowIndex].Cells[0].Value?.ToString();
-            var item = daftarRiwayat.FirstOrDefault(r => r.Id == idTerpilih);
+            RiwayatStok item = dgvRiwayatStok.Rows[e.RowIndex].Tag as RiwayatStok;
             if (item != null)
             {
                 TampilkanDetailPerubahan(item);
             }
         }
 
-        private void GridRiwayat_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        private void dgvRiwayatStok_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (e.RowIndex < 0 || e.RowIndex >= dgvRiwayatStok.Rows.Count) return;
 
-            string idRow = dvgRiwayat.Rows[e.RowIndex].Cells[0].Value?.ToString();
-            var item = daftarRiwayat.FirstOrDefault(r => r.Id == idRow);
+            RiwayatStok item = dgvRiwayatStok.Rows[e.RowIndex].Tag as RiwayatStok;
             if (item == null) return;
 
             if (e.ColumnIndex == 1)
@@ -452,12 +453,11 @@ namespace ProjekPL_Gabungan
                 using (Font fTop = BuatFont(8.5F, FontStyle.Regular))
                 using (Font fBot = BuatFont(7.8F, FontStyle.Regular))
                 {
-                    TextRenderer.DrawText(e.Graphics, item.TanggalSingkat, fTop,
+                    TextRenderer.DrawText(e.Graphics, UiHelper.FormatTanggalSingkat(item.Tanggal), fTop,
                         topRect, WarnaTeksGelap, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
-                    TextRenderer.DrawText(e.Graphics, item.Jam, fBot,
+                    TextRenderer.DrawText(e.Graphics, UiHelper.FormatJam(item.Tanggal), fBot,
                         botRect, Color.FromArgb(148, 163, 184), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
                 }
-
                 e.Handled = true;
             }
             else if (e.ColumnIndex == 2)
@@ -485,7 +485,7 @@ namespace ProjekPL_Gabungan
                 Rectangle textRect = new Rectangle(iconX + iconSize + 10, e.CellBounds.Top,
                     Math.Max(20, e.CellBounds.Width - (iconSize + 20)), e.CellBounds.Height);
 
-                TextRenderer.DrawText(e.Graphics, item.NamaProduk, e.CellStyle.Font,
+                TextRenderer.DrawText(e.Graphics, item.NamaMenu ?? "", e.CellStyle.Font,
                     textRect, WarnaTeksGelap, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
 
                 e.Handled = true;
@@ -495,7 +495,7 @@ namespace ProjekPL_Gabungan
                 e.PaintBackground(e.CellBounds, true);
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-                bool masuk = item.Jenis == "Masuk";
+                bool masuk = string.Equals(item.Jenis, "Masuk", StringComparison.OrdinalIgnoreCase);
                 Color bgBadge = masuk ? Color.FromArgb(209, 250, 229) : Color.FromArgb(254, 226, 226);
                 Color fgBadge = masuk ? Color.FromArgb(21, 128, 61) : Color.FromArgb(185, 28, 28);
                 string teksBadge = masuk ? "↓ Masuk" : "↑ Keluar";
@@ -524,23 +524,22 @@ namespace ProjekPL_Gabungan
             else if (e.ColumnIndex == 4)
             {
                 e.PaintBackground(e.CellBounds, true);
-                bool masuk = item.Perubahan > 0;
+                bool masuk = item.Jumlah > 0;
                 Color fgColor = masuk ? Color.FromArgb(21, 128, 61) : Color.FromArgb(185, 28, 28);
-                string teksJumlah = masuk ? $"+{item.Perubahan}" : item.Perubahan.ToString();
+                string teksJumlah = masuk ? "+" + item.Jumlah : item.Jumlah.ToString();
 
                 using (Font fJumlah = BuatFont(9F, FontStyle.Bold))
                 {
                     TextRenderer.DrawText(e.Graphics, teksJumlah, fJumlah,
                         e.CellBounds, fgColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                 }
-
                 e.Handled = true;
             }
             else if (e.ColumnIndex == 5)
             {
                 e.PaintBackground(e.CellBounds, true);
-                string teksSebelum = $"{item.StokSebelum} → ";
-                string teksSesudah = item.StokSesudah.ToString();
+                string teksSebelum = item.StokSebelum + " → ";
+                string teksSesudah = item.StokAkhir.ToString();
 
                 using (Font fontNormal = BuatFont(8.5F, FontStyle.Regular))
                 using (Font fontBold = BuatFont(8.5F, FontStyle.Bold))
@@ -553,7 +552,6 @@ namespace ProjekPL_Gabungan
                     TextRenderer.DrawText(e.Graphics, teksSebelum, fontNormal, rectSebelum, WarnaTeksAbu, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
                     TextRenderer.DrawText(e.Graphics, teksSesudah, fontBold, rectSesudah, WarnaTeksGelap, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
                 }
-
                 e.Handled = true;
             }
             else if (e.ColumnIndex == 7)
@@ -582,7 +580,6 @@ namespace ProjekPL_Gabungan
                     e.Graphics.DrawArc(eyePen, cx - 7, cy - 5, 14, 10, 180, 180);
                     e.Graphics.DrawEllipse(eyePen, cx - 2, cy - 2, 4, 4);
                 }
-
                 e.Handled = true;
             }
         }
@@ -599,147 +596,51 @@ namespace ProjekPL_Gabungan
             return path;
         }
 
-        private void BtnCatatBarangMasuk_Click(object sender, EventArgs e)
+        private void btnCatatBarangMasuk_Click(object sender, EventArgs e)
         {
-            using (Form dialog = new Form())
+            ServiceResult<List<Models.Menu>> produkRes = _produkService.GetProduk();
+            if (!produkRes.Sukses || produkRes.Data == null || produkRes.Data.Count == 0)
             {
-                dialog.Text = "Catat Barang Masuk";
-                dialog.Size = new Size(400, 350);
-                dialog.StartPosition = FormStartPosition.CenterParent;
-                dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
-                dialog.MaximizeBox = false;
-                dialog.MinimizeBox = false;
-                dialog.BackColor = Color.FromArgb(244, 247, 248);
+                MessageBox.Show("Belum ada produk tersedia. Tambahkan produk terlebih dahulu.", "Info",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
-                Guna2HtmlLabel lbl1 = new Guna2HtmlLabel
+            using (Form overlay = new Form
+            {
+                StartPosition = FormStartPosition.Manual,
+                FormBorderStyle = FormBorderStyle.None,
+                Opacity = 0.45,
+                BackColor = Color.Black,
+                Size = this.Size,
+                Location = this.Location,
+                ShowInTaskbar = false
+            })
+            {
+                overlay.Show(this);
+
+                using (ModalBarangMasuk modal = new ModalBarangMasuk(produkRes.Data))
                 {
-                    Text = "Pilih Produk:",
-                    Left = 24,
-                    Top = 20,
-                    Font = BuatFont(9.5F, FontStyle.Bold),
-                    ForeColor = WarnaUtama,
-                    BackColor = Color.Transparent
-                };
-
-                Guna2ComboBox cmbProduk = new Guna2ComboBox
-                {
-                    Left = 24,
-                    Top = 46,
-                    Width = 336,
-                    Height = 36,
-                    BorderColor = WarnaUtama,
-                    BorderRadius = 6,
-                    FillColor = Color.White,
-                    Font = BuatFont(9F),
-                    ForeColor = WarnaUtama,
-                    DropDownStyle = ComboBoxStyle.DropDownList
-                };
-                cmbProduk.Items.AddRange(new object[] { "Caffe Latte", "Chai Tea Latte", "Italian Affogato", "Dalgona Coffee", "Cappuccino", "Croissant", "Matcha Latte" });
-                cmbProduk.SelectedIndex = 0;
-
-                Guna2HtmlLabel lbl2 = new Guna2HtmlLabel
-                {
-                    Text = "Jumlah Masuk:",
-                    Left = 24,
-                    Top = 94,
-                    Font = BuatFont(9.5F, FontStyle.Bold),
-                    ForeColor = WarnaUtama,
-                    BackColor = Color.Transparent
-                };
-
-                NumericUpDown numJumlah = new NumericUpDown
-                {
-                    Left = 24,
-                    Top = 120,
-                    Width = 336,
-                    Minimum = 1,
-                    Maximum = 1000,
-                    Value = 10,
-                    Font = BuatFont(9.5F)
-                };
-
-                Guna2HtmlLabel lbl3 = new Guna2HtmlLabel
-                {
-                    Text = "Keterangan / Referensi:",
-                    Left = 24,
-                    Top = 160,
-                    Font = BuatFont(9.5F, FontStyle.Bold),
-                    ForeColor = WarnaUtama,
-                    BackColor = Color.Transparent
-                };
-
-                Guna2TextBox txtKet = new Guna2TextBox
-                {
-                    Left = 24,
-                    Top = 186,
-                    Width = 336,
-                    Height = 36,
-                    BorderColor = WarnaUtama,
-                    BorderRadius = 6,
-                    FillColor = Color.White,
-                    Font = BuatFont(9F),
-                    ForeColor = WarnaUtama,
-                    Text = "Restock supplier"
-                };
-
-                Guna2Button btnSimpan = new Guna2Button
-                {
-                    Text = "Simpan Stok Masuk",
-                    Left = 180,
-                    Top = 244,
-                    Width = 180,
-                    Height = 40,
-                    BorderRadius = 10,
-                    FillColor = WarnaUtama,
-                    ForeColor = Color.White,
-                    Font = BuatFont(9.5F, FontStyle.Bold),
-                    Cursor = Cursors.Hand,
-                    DialogResult = DialogResult.OK
-                };
-
-                dialog.Controls.AddRange(new Control[] { lbl1, cmbProduk, lbl2, numJumlah, lbl3, txtKet, btnSimpan });
-                dialog.AcceptButton = btnSimpan;
-
-                if (dialog.ShowDialog(this) == DialogResult.OK)
-                {
-                    string namaTerpilih = cmbProduk.SelectedItem.ToString();
-                    int jumlahMasuk = (int)numJumlah.Value;
-                    var riwayatTerakhir = daftarRiwayat.FirstOrDefault(r => r.NamaProduk == namaTerpilih);
-                    int stokAwal = riwayatTerakhir != null ? riwayatTerakhir.StokSesudah : 10;
-
-                    int nomorBaru = 113 + daftarRiwayat.Count;
-                    var baru = new RiwayatStokItem
+                    modal.StartPosition = FormStartPosition.CenterParent;
+                    if (modal.ShowDialog(overlay) == DialogResult.OK)
                     {
-                        Id = $"MVT-{nomorBaru:D4}",
-                        TanggalSingkat = "12 Jun",
-                        Jam = DateTime.Now.ToString("HH:mm"),
-                        WaktuLengkap = $"12 June, 2026, {DateTime.Now:HH:mm}",
-                        Petugas = "Admin Gudang",
-                        NamaProduk = namaTerpilih,
-                        Kategori = riwayatTerakhir?.Kategori ?? "Coffee",
-                        Satuan = riwayatTerakhir?.Satuan ?? "Cup",
-                        Jenis = "Masuk",
-                        KategoriFilter = "Barang Masuk",
-                        Perubahan = jumlahMasuk,
-                        StokSebelum = stokAwal,
-                        StokSesudah = stokAwal + jumlahMasuk,
-                        StokMinimum = 5,
-                        Keterangan = string.IsNullOrWhiteSpace(txtKet.Text) ? "Restock supplier" : txtKet.Text.Trim(),
-                        Referensi = $"PO-2026-{nomorBaru}",
-                        CatatanDetail = "Input manual barang masuk"
-                    };
-
-                    daftarRiwayat.Insert(0, baru);
-                    halamanAktif = 1;
-                    TampilkanDataTabel();
-                    UpdateKartuStatistik();
-                    TampilkanDetailPerubahan(baru);
-                    MessageBox.Show($"Stok {namaTerpilih} berhasil ditambah +{jumlahMasuk}!", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        _halamanAktif = 1;
+                        MuatSemuaData();
+                        if (modal.RiwayatBerhasil != null)
+                        {
+                            TampilkanDetailPerubahan(modal.RiwayatBerhasil);
+                        }
+                        MessageBox.Show(
+                            "Stok " + modal.NamaProdukTerpilih + " berhasil ditambah +" + modal.JumlahMasukTerpilih + ".",
+                            "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
                 }
+
+                overlay.Close();
             }
         }
 
-        private void BtnExportLaporan_Click(object sender, EventArgs e)
+        private void btnExportLaporan_Click(object sender, EventArgs e)
         {
             using (SaveFileDialog sfd = new SaveFileDialog())
             {
@@ -747,33 +648,65 @@ namespace ProjekPL_Gabungan
                 sfd.Filter = "File CSV (*.csv)|*.csv";
                 sfd.FileName = "Laporan_Riwayat_Stok_Caffeku.csv";
 
-                if (sfd.ShowDialog() == DialogResult.OK)
+                if (sfd.ShowDialog(this) == DialogResult.OK)
                 {
                     StringBuilder sb = new StringBuilder();
-                    sb.AppendLine("ID,Waktu,Produk,Kategori,Jenis,Perubahan,Stok Sebelum,Stok Sesudah,Keterangan,Referensi,Petugas");
-                    foreach (var r in AmbilDataTerfilter())
+                    sb.AppendLine("Kode Mutasi,Waktu,Produk,Jenis,Kategori,Perubahan,Stok Sebelum,Stok Sesudah,Keterangan,Petugas");
+                    foreach (RiwayatStok r in _daftarRiwayat)
                     {
-                        sb.AppendLine($"{r.Id},\"{r.WaktuLengkap}\",\"{r.NamaProduk}\",{r.Kategori},{r.Jenis},{r.Perubahan},{r.StokSebelum},{r.StokSesudah},\"{r.Keterangan}\",{r.Referensi},\"{r.Petugas}\"");
+                        sb.AppendLine(string.Format(
+                            "{0},\"{1}\",\"{2}\",{3},\"{4}\",{5},{6},{7},\"{8}\",\"{9}\"",
+                            r.KodeMutasi,
+                            r.Tanggal,
+                            r.NamaMenu,
+                            r.Jenis,
+                            r.KategoriMutasi,
+                            r.Jumlah,
+                            r.StokSebelum,
+                            r.StokAkhir,
+                            (r.Keterangan ?? "").Replace("\"", "\"\""),
+                            r.NamaUser ?? ""));
                     }
                     File.WriteAllText(sfd.FileName, sb.ToString(), Encoding.UTF8);
-                    MessageBox.Show("Laporan riwayat stok berhasil di-export!", "Export Berhasil", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Laporan riwayat stok berhasil di-export!", "Export Berhasil",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }
 
-        private void BtnBatalkanPerubahan_Click(object sender, EventArgs e)
+        private void btnBatalkanPerubahan_Click(object sender, EventArgs e)
         {
-            if (itemTerpilih == null) return;
+            if (_itemTerpilih == null) return;
 
-            if (MessageBox.Show($"Batalkan catatan mutasi '{itemTerpilih.Id}' ({itemTerpilih.NamaProduk})?",
-                "Konfirmasi Pembatalan", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            string jenisBalik = string.Equals(_itemTerpilih.Jenis, "Masuk", StringComparison.OrdinalIgnoreCase)
+                ? "Keluar"
+                : "Masuk";
+            int jumlahBalik = Math.Abs(_itemTerpilih.Jumlah);
+
+            if (MessageBox.Show(
+                string.Format("Catat penyesuaian balik ({0} {1}) untuk membatalkan mutasi '{2}' ({3})?",
+                    jenisBalik, jumlahBalik, _itemTerpilih.KodeMutasi, _itemTerpilih.NamaMenu),
+                "Konfirmasi Penyesuaian Balik", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
-                daftarRiwayat.Remove(itemTerpilih);
-                TampilkanDataTabel();
-                UpdateKartuStatistik();
-                if (daftarRiwayat.Count > 0)
-                    TampilkanDetailPerubahan(daftarRiwayat[0]);
+                return;
             }
+
+            ServiceResult<RiwayatStok> res = _stokService.CatatMutasiStok(
+                _itemTerpilih.IdMenu,
+                jenisBalik,
+                "Penyesuaian",
+                jumlahBalik,
+                "Pembatalan mutasi " + _itemTerpilih.KodeMutasi);
+
+            if (!res.Sukses)
+            {
+                MessageBox.Show(res.Pesan, "Gagal Membatalkan Mutasi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            MuatSemuaData();
+            MessageBox.Show("Penyesuaian balik berhasil dicatat.", "Sukses",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnClose_Click(object sender, EventArgs e)
@@ -781,16 +714,14 @@ namespace ProjekPL_Gabungan
             FormLogin.Keluar();
         }
 
-        private void lblDetailJenis_Click(object sender, EventArgs e) { }
-        private void lblDetailreferensi_Click(object sender, EventArgs e) { }
-        private void btnExportLaporan_Click(object sender, EventArgs e) { BtnExportLaporan_Click(sender, e); }
-        private void label6_Click(object sender, EventArgs e) { }
-        private void lblPageTitle_Click(object sender, EventArgs e) { }
-        private void btnRiwayatStok_Click(object sender, EventArgs e) { }
+        private void btnRiwayatStok_Click(object sender, EventArgs e)
+        {
+            MuatSemuaData();
+        }
 
         private void btnCatatBarangKeluar_Click(object sender, EventArgs e)
         {
-            var frm = new FormCatatBarangKeluar();
+            FormCatatBarangKeluar frm = new FormCatatBarangKeluar();
             frm.StartPosition = FormStartPosition.Manual;
             frm.Location = this.Location;
             frm.Size = this.Size;
