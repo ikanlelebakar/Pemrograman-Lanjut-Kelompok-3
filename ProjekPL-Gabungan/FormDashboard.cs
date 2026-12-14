@@ -21,6 +21,29 @@ namespace ProjekPL_Gabungan
             this.FormBorderStyle = FormBorderStyle.None;
 
             HubungkanEvent();
+            TerapkanHakAkses();
+        }
+
+        private void TerapkanHakAkses()
+        {
+            bool isAdmin = string.Equals(UserSession.CurrentRole, "Admin", StringComparison.OrdinalIgnoreCase);
+
+            Control[] kontrolKhususAdmin =
+            {
+                btnNavTambahKasir,
+                btnNavTambahProduk,
+                btnNavRiwayatStok,
+                btnAksiTambahKopi, lblAksiTambahKopi, picAksiTambahKopi,
+                btnAksiTambahProduk, lblAksiTambahProduk, picAksiTambahProduk,
+                btnAksiKelolaKasir, lblAksiKelolaKasir, picAksiKelolaKasir,
+                btnAksiLihatLaporan, lblAksiLihatLaporan, picAksiLihatLaporan
+            };
+
+            foreach (Control ctrl in kontrolKhususAdmin)
+            {
+                ctrl.Visible = isAdmin;
+                ctrl.Enabled = isAdmin;
+            }
         }
 
         private void HubungkanEvent()
@@ -49,6 +72,7 @@ namespace ProjekPL_Gabungan
 
         private void FormDashboard_Load(object sender, EventArgs e)
         {
+            TerapkanHakAkses();
             AturTampilanTabel();
             MuatDataDashboard();
         }

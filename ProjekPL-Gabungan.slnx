@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="ProjekPL-Gabungan/ProjekPL-Gabungan.csproj" Id="120ba48c-ab4b-4786-bec3-11c38c09d931" />
+  <Project Path="ProjekPL-Gabungan.Tests/ProjekPL-Gabungan.Tests.csproj" Id="7e2a5c4d-9f1b-4c8e-a3d6-5b4e2a1f9c80" />
 </Solution>
