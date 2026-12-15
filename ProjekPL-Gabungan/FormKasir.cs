@@ -582,7 +582,7 @@ namespace ProjekPL_Gabungan
         {
             Guna2Panel pnlItem = new Guna2Panel
             {
-                Size = new Size(254, 72),
+                Size = new Size(252, 76),
                 BorderRadius = 8,
                 BorderThickness = 1,
                 BorderColor = WarnaBorder,
@@ -594,7 +594,7 @@ namespace ProjekPL_Gabungan
             {
                 Text = item.NamaMenu,
                 Location = new Point(8, 6),
-                Size = new Size(160, 20),
+                Size = new Size(236, 20),
                 Font = BuatFont(9F, FontStyle.Bold),
                 ForeColor = WarnaTeks,
                 AutoEllipsis = true
@@ -608,7 +608,7 @@ namespace ProjekPL_Gabungan
             {
                 Text = detailVarian,
                 Location = new Point(8, 26),
-                Size = new Size(238, 16),
+                Size = new Size(236, 16),
                 Font = BuatFont(7.5F),
                 ForeColor = WarnaMuted,
                 AutoEllipsis = true
@@ -617,51 +617,65 @@ namespace ProjekPL_Gabungan
             Label lblSubtotalItem = new Label
             {
                 Text = UiHelper.FormatRupiah(item.SubtotalItem),
-                Location = new Point(8, 46),
-                Size = new Size(140, 20),
+                Location = new Point(8, 48),
+                Size = new Size(124, 20),
                 Font = BuatFont(8.5F, FontStyle.Bold),
                 ForeColor = WarnaUtama
             };
 
-            Guna2Button btnKurangiItem = new Guna2Button
+            // Guna2Button menyisakan margin internal horizontal ~20px; lebar >= 32px dibutuhkan agar simbol "-"/"+" tergambar.
+            Guna2Button btnKurangQty = new Guna2Button
             {
+                Name = "btnKurangQty",
                 Text = "-",
-                Location = new Point(168, 42),
-                Size = new Size(24, 24),
-                BorderRadius = 4,
+                Location = new Point(138, 43),
+                Size = new Size(34, 26),
+                BorderRadius = 6,
+                BorderThickness = 1,
+                BorderColor = WarnaBorder,
                 FillColor = Color.FromArgb(241, 245, 249),
                 ForeColor = WarnaTeks,
-                Font = BuatFont(8.5F, FontStyle.Bold),
+                Font = BuatFont(9F, FontStyle.Bold),
+                Padding = new Padding(0),
+                TextOffset = new Point(0, 0),
+                TextAlign = HorizontalAlignment.Center,
                 Cursor = Cursors.Hand
             };
             Label lblQtyItem = new Label
             {
+                Name = "lblQtyItem",
                 Text = item.Jumlah.ToString(),
-                Location = new Point(194, 42),
-                Size = new Size(26, 24),
+                Location = new Point(174, 43),
+                Size = new Size(28, 26),
                 TextAlign = ContentAlignment.MiddleCenter,
-                Font = BuatFont(8.5F, FontStyle.Bold),
+                Font = BuatFont(9F, FontStyle.Bold),
                 ForeColor = WarnaTeks
             };
-            Guna2Button btnTambahItem = new Guna2Button
+            Guna2Button btnTambahQty = new Guna2Button
             {
+                Name = "btnTambahQty",
                 Text = "+",
-                Location = new Point(222, 42),
-                Size = new Size(24, 24),
-                BorderRadius = 4,
+                Location = new Point(204, 43),
+                Size = new Size(34, 26),
+                BorderRadius = 6,
+                BorderThickness = 1,
+                BorderColor = WarnaUtama,
                 FillColor = WarnaUtama,
                 ForeColor = Color.White,
-                Font = BuatFont(8.5F, FontStyle.Bold),
+                Font = BuatFont(9F, FontStyle.Bold),
+                Padding = new Padding(0),
+                TextOffset = new Point(0, 0),
+                TextAlign = HorizontalAlignment.Center,
                 Cursor = Cursors.Hand
             };
 
-            btnKurangiItem.Click += (s, e) =>
+            btnKurangQty.Click += (s, e) =>
             {
                 item.Jumlah--;
                 if (item.Jumlah <= 0) _keranjang.Remove(item);
                 RenderKeranjang();
             };
-            btnTambahItem.Click += (s, e) =>
+            btnTambahQty.Click += (s, e) =>
             {
                 Models.Menu menu = _daftarMenu.FirstOrDefault(m => m.IdMenu == item.IdMenu);
                 int totalDiKeranjang = _keranjang.Where(c => c.IdMenu == item.IdMenu).Sum(c => c.Jumlah);
@@ -677,8 +691,10 @@ namespace ProjekPL_Gabungan
 
             pnlItem.Controls.AddRange(new Control[]
             {
-                lblNamaItem, lblVarianItem, lblSubtotalItem, btnKurangiItem, lblQtyItem, btnTambahItem
+                lblNamaItem, lblVarianItem, lblSubtotalItem, btnKurangQty, lblQtyItem, btnTambahQty
             });
+            btnKurangQty.BringToFront();
+            btnTambahQty.BringToFront();
             return pnlItem;
         }
 
