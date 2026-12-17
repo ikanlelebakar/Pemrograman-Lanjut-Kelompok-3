@@ -734,7 +734,7 @@ namespace ProjekPL_Gabungan
                 using (ModalBayar modal = new ModalBayar(_keranjang, namaPelanggan, ringkasan))
                 {
                     modal.StartPosition = FormStartPosition.CenterParent;
-                    if (modal.ShowDialog(overlay) == DialogResult.OK)
+                    if (modal.ShowDialog(overlay) == DialogResult.OK || modal.TransaksiBerhasil != null)
                     {
                         _keranjang.Clear();
                         txtNamaPelanggan.Text = "";

@@ -160,16 +160,11 @@ namespace ProjekPL_Gabungan
             }
 
             TransaksiBerhasil = res.Data;
-            string info = string.Format(
-                "Pembayaran berhasil!\n\nNo. Faktur : {0}\nPelanggan  : {1}\nMetode     : {2}\nTotal      : {3}\nDiterima   : {4}\nKembalian  : {5}",
-                TransaksiBerhasil.NoFaktur,
-                TransaksiBerhasil.NamaPelanggan,
-                TransaksiBerhasil.MetodePembayaran,
-                UiHelper.FormatRupiah(TransaksiBerhasil.TotalHarga),
-                UiHelper.FormatRupiah(TransaksiBerhasil.JumlahBayar),
-                UiHelper.FormatRupiah(TransaksiBerhasil.Kembalian));
-
-            MessageBox.Show(info, "Transaksi Berhasil", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            this.Hide();
+            using (ModalTransaksiBerhasil modalSukses = new ModalTransaksiBerhasil(TransaksiBerhasil, _keranjang))
+            {
+                modalSukses.ShowDialog(this.Owner);
+            }
             this.DialogResult = DialogResult.OK;
             this.Close();
         }

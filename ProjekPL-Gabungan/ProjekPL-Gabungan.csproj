@@ -73,6 +73,12 @@
     <Compile Include="ModalBayar.Designer.cs">
       <DependentUpon>ModalBayar.cs</DependentUpon>
     </Compile>
+    <Compile Include="ModalTransaksiBerhasil.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ModalTransaksiBerhasil.Designer.cs">
+      <DependentUpon>ModalTransaksiBerhasil.cs</DependentUpon>
+    </Compile>
     <Compile Include="ModalBarangMasuk.cs">
       <SubType>Form</SubType>
     </Compile>
