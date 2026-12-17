@@ -264,17 +264,83 @@ namespace ProjekPL_Gabungan
 
         private void AturTampilanTabel()
         {
+            Color gridSoft = Color.FromArgb(226, 232, 240);
+            Color headerBg = Color.FromArgb(27, 54, 71);
+            Color altBg = Color.FromArgb(248, 250, 252);
+            Color selBg = Color.FromArgb(232, 240, 245);
+
             dgvProduk.AllowUserToAddRows = false;
             dgvProduk.AllowUserToDeleteRows = false;
+            dgvProduk.AllowUserToResizeRows = false;
             dgvProduk.ReadOnly = true;
             dgvProduk.RowHeadersVisible = false;
             dgvProduk.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvProduk.MultiSelect = false;
             dgvProduk.EnableHeadersVisualStyles = false;
-            dgvProduk.ColumnHeadersHeight = 32;
-            dgvProduk.RowTemplate.Height = 46;
-            dgvProduk.GridColor = WarnaBorder;
+            dgvProduk.BorderStyle = BorderStyle.None;
+            dgvProduk.BackgroundColor = Color.White;
+            dgvProduk.GridColor = gridSoft;
             dgvProduk.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            dgvProduk.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            dgvProduk.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvProduk.ColumnHeadersHeight = 42;
+            dgvProduk.RowTemplate.Height = 52;
+            dgvProduk.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            dgvProduk.ColumnHeadersDefaultCellStyle.BackColor = headerBg;
+            dgvProduk.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvProduk.ColumnHeadersDefaultCellStyle.SelectionBackColor = headerBg;
+            dgvProduk.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
+            dgvProduk.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+
+            dgvProduk.DefaultCellStyle.BackColor = Color.White;
+            dgvProduk.DefaultCellStyle.ForeColor = WarnaTeks;
+            dgvProduk.DefaultCellStyle.SelectionBackColor = selBg;
+            dgvProduk.DefaultCellStyle.SelectionForeColor = WarnaTeks;
+            dgvProduk.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+
+            dgvProduk.AlternatingRowsDefaultCellStyle.BackColor = altBg;
+            dgvProduk.AlternatingRowsDefaultCellStyle.ForeColor = WarnaTeks;
+            dgvProduk.AlternatingRowsDefaultCellStyle.SelectionBackColor = selBg;
+            dgvProduk.AlternatingRowsDefaultCellStyle.SelectionForeColor = WarnaTeks;
+
+            dgvProduk.ThemeStyle.BackColor = Color.White;
+            dgvProduk.ThemeStyle.GridColor = gridSoft;
+            dgvProduk.ThemeStyle.HeaderStyle.BackColor = headerBg;
+            dgvProduk.ThemeStyle.HeaderStyle.ForeColor = Color.White;
+            dgvProduk.ThemeStyle.HeaderStyle.Height = 42;
+            dgvProduk.ThemeStyle.RowsStyle.BackColor = Color.White;
+            dgvProduk.ThemeStyle.RowsStyle.Height = 52;
+            dgvProduk.ThemeStyle.RowsStyle.SelectionBackColor = selBg;
+            dgvProduk.ThemeStyle.RowsStyle.SelectionForeColor = WarnaTeks;
+            dgvProduk.ThemeStyle.AlternatingRowsStyle.BackColor = altBg;
+            dgvProduk.ThemeStyle.AlternatingRowsStyle.SelectionBackColor = selBg;
+            dgvProduk.ThemeStyle.AlternatingRowsStyle.SelectionForeColor = WarnaTeks;
+
+            foreach (DataGridViewColumn col in dgvProduk.Columns)
+            {
+                col.SortMode = DataGridViewColumnSortMode.NotSortable;
+            }
+
+            AturKolomProduk(colKodeProduk, 58F, DataGridViewContentAlignment.MiddleLeft);
+            AturKolomProduk(colProduk, 185F, DataGridViewContentAlignment.MiddleLeft);
+            AturKolomProduk(colKategori, 70F, DataGridViewContentAlignment.MiddleLeft);
+            AturKolomProduk(colHarga, 84F, DataGridViewContentAlignment.MiddleRight, new Padding(4, 0, 10, 0));
+            AturKolomProduk(colStok, 82F, DataGridViewContentAlignment.MiddleCenter, Padding.Empty);
+            AturKolomProduk(colStatus, 85F, DataGridViewContentAlignment.MiddleCenter, Padding.Empty);
+            AturKolomProduk(colAksi, 50F, DataGridViewContentAlignment.MiddleCenter, Padding.Empty);
+        }
+
+        private static void AturKolomProduk(DataGridViewColumn col, float fillWeight, DataGridViewContentAlignment align, Padding? padding = null)
+        {
+            col.FillWeight = fillWeight;
+            col.HeaderCell.Style.Alignment = align;
+            col.DefaultCellStyle.Alignment = align;
+            if (padding.HasValue)
+            {
+                col.HeaderCell.Style.Padding = padding.Value;
+                col.DefaultCellStyle.Padding = padding.Value;
+            }
         }
 
         private int? AmbilIdKategoriFilter()
@@ -582,11 +648,11 @@ namespace ProjekPL_Gabungan
 
             if (e.ColumnIndex == 1)
             {
-                e.PaintBackground(e.CellBounds, true);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
 
                 string namaProduk = e.Value != null ? e.Value.ToString() : "";
-                int thumbSize = 28;
-                int thumbX = e.CellBounds.Left + 6;
+                int thumbSize = 30;
+                int thumbX = e.CellBounds.Left + 8;
                 int thumbY = e.CellBounds.Top + (e.CellBounds.Height - thumbSize) / 2;
                 Rectangle thumbRect = new Rectangle(thumbX, thumbY, thumbSize, thumbSize);
 
@@ -615,24 +681,28 @@ namespace ProjekPL_Gabungan
                     {
                         e.Graphics.FillPath(bg, path);
                     }
-                    TextRenderer.DrawText(e.Graphics, "☕", new Font("Segoe UI Emoji", 9.5F, FontStyle.Regular),
-                        thumbRect, WarnaMuted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                    using (Font fEmoji = new Font("Segoe UI Emoji", 9.5F, FontStyle.Regular))
+                    {
+                        TextRenderer.DrawText(e.Graphics, "☕", fEmoji,
+                            thumbRect, WarnaMuted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                    }
                 }
 
+                int textLeft = thumbX + thumbSize + 8;
                 Rectangle textRect = new Rectangle(
-                    thumbX + thumbSize + 6,
+                    textLeft,
                     e.CellBounds.Top,
-                    Math.Max(20, e.CellBounds.Width - (thumbSize + 16)),
+                    Math.Max(20, e.CellBounds.Right - textLeft - 6),
                     e.CellBounds.Height);
 
                 TextRenderer.DrawText(e.Graphics, namaProduk, e.CellStyle.Font, textRect,
-                    WarnaTeks, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
+                    WarnaTeks, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
                 e.Handled = true;
             }
             else if (e.ColumnIndex == 4)
             {
-                e.PaintBackground(e.CellBounds, true);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
                 int stok = Convert.ToInt32(e.Value ?? 0);
                 string status = dgvProduk.Rows[e.RowIndex].Cells[5].Value != null
                     ? dgvProduk.Rows[e.RowIndex].Cells[5].Value.ToString()
@@ -642,9 +712,14 @@ namespace ProjekPL_Gabungan
                 if (status == "Menipis") barColor = Color.FromArgb(234, 179, 8);
                 else if (status == "Habis") barColor = Color.FromArgb(239, 68, 68);
 
-                int barMaxW = Math.Max(26, e.CellBounds.Width - 38);
+                string stokText = stok.ToString();
+                Size numSize = TextRenderer.MeasureText(stokText, e.CellStyle.Font, Size.Empty, TextFormatFlags.NoPadding);
+                int numW = Math.Max(20, numSize.Width + 2);
+                int gap = 6;
+                int barMaxW = Math.Max(24, Math.Min(42, e.CellBounds.Width - numW - gap - 12));
+                int totalW = barMaxW + gap + numW;
+                int barX = e.CellBounds.Left + (e.CellBounds.Width - totalW) / 2;
                 int barH = 5;
-                int barX = e.CellBounds.Left + 6;
                 int barY = e.CellBounds.Top + (e.CellBounds.Height - barH) / 2;
 
                 using (SolidBrush bgBrush = new SolidBrush(Color.FromArgb(226, 232, 240)))
@@ -655,15 +730,15 @@ namespace ProjekPL_Gabungan
                 using (SolidBrush fgBrush = new SolidBrush(barColor))
                     e.Graphics.FillRectangle(fgBrush, barX, barY, fillW, barH);
 
-                TextRenderer.DrawText(e.Graphics, stok.ToString(), e.CellStyle.Font,
-                    new Rectangle(barX + barMaxW + 5, e.CellBounds.Top, 30, e.CellBounds.Height),
-                    WarnaTeks, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+                TextRenderer.DrawText(e.Graphics, stokText, e.CellStyle.Font,
+                    new Rectangle(barX + barMaxW + gap, e.CellBounds.Top, numW, e.CellBounds.Height),
+                    WarnaTeks, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding);
 
                 e.Handled = true;
             }
             else if (e.ColumnIndex == 5)
             {
-                e.PaintBackground(e.CellBounds, true);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
                 string status = e.Value != null ? e.Value.ToString() : "Tersedia";
 
                 Color bgBadge = Color.FromArgb(209, 250, 229);
@@ -679,7 +754,7 @@ namespace ProjekPL_Gabungan
                     fgBadge = Color.FromArgb(185, 28, 28);
                 }
 
-                int badgeW = Math.Min(80, e.CellBounds.Width - 6);
+                int badgeW = Math.Min(78, Math.Max(48, e.CellBounds.Width - 8));
                 int badgeH = 24;
                 Rectangle rect = new Rectangle(
                     e.CellBounds.Left + (e.CellBounds.Width - badgeW) / 2,
@@ -693,14 +768,17 @@ namespace ProjekPL_Gabungan
                     e.Graphics.FillPath(b, path);
                 }
 
-                TextRenderer.DrawText(e.Graphics, "● " + status, new Font("Poppins", 7.5F, FontStyle.Bold),
-                    rect, fgBadge, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                using (Font fBadge = new Font("Poppins", 7.5F, FontStyle.Bold))
+                {
+                    TextRenderer.DrawText(e.Graphics, "● " + status, fBadge,
+                        rect, fgBadge, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                }
 
                 e.Handled = true;
             }
             else if (e.ColumnIndex == 6)
             {
-                e.PaintBackground(e.CellBounds, true);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
                 int boxSize = 28;

@@ -200,50 +200,87 @@ namespace ProjekPL_Gabungan
 
         private void AturTampilanTabel()
         {
+            Color gridSoft = Color.FromArgb(226, 232, 240);
+            Color headerBg = Color.FromArgb(27, 54, 71);
+            Color altBg = Color.FromArgb(248, 250, 252);
+            Color selBg = Color.FromArgb(232, 240, 245);
+
             dgvRiwayatStok.AllowUserToAddRows = false;
             dgvRiwayatStok.AllowUserToDeleteRows = false;
+            dgvRiwayatStok.AllowUserToResizeRows = false;
             dgvRiwayatStok.ReadOnly = true;
             dgvRiwayatStok.RowHeadersVisible = false;
             dgvRiwayatStok.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvRiwayatStok.MultiSelect = false;
 
             dgvRiwayatStok.RowTemplate.Height = 52;
-            dgvRiwayatStok.ColumnHeadersHeight = 36;
+            dgvRiwayatStok.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvRiwayatStok.ColumnHeadersHeight = 42;
             dgvRiwayatStok.EnableHeadersVisualStyles = false;
+            dgvRiwayatStok.BorderStyle = BorderStyle.None;
             dgvRiwayatStok.BackgroundColor = Color.White;
-            dgvRiwayatStok.GridColor = WarnaBorder;
+            dgvRiwayatStok.GridColor = gridSoft;
             dgvRiwayatStok.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             dgvRiwayatStok.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-
-            Color headerBg = Color.FromArgb(27, 54, 71);
-            Color altBg = Color.FromArgb(247, 250, 251);
-            Color selBg = Color.FromArgb(232, 240, 245);
+            dgvRiwayatStok.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
 
             dgvRiwayatStok.ColumnHeadersDefaultCellStyle.BackColor = headerBg;
             dgvRiwayatStok.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
             dgvRiwayatStok.ColumnHeadersDefaultCellStyle.SelectionBackColor = headerBg;
             dgvRiwayatStok.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
             dgvRiwayatStok.ColumnHeadersDefaultCellStyle.Font = BuatFont(8.2F, FontStyle.Bold);
+            dgvRiwayatStok.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
 
-            dgvRiwayatStok.DefaultCellStyle.Font = BuatFont(9F, FontStyle.Regular);
+            dgvRiwayatStok.DefaultCellStyle.Font = BuatFont(8.8F, FontStyle.Regular);
             dgvRiwayatStok.DefaultCellStyle.ForeColor = WarnaTeksGelap;
             dgvRiwayatStok.DefaultCellStyle.BackColor = Color.White;
             dgvRiwayatStok.DefaultCellStyle.SelectionBackColor = selBg;
             dgvRiwayatStok.DefaultCellStyle.SelectionForeColor = WarnaTeksGelap;
+            dgvRiwayatStok.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
 
             dgvRiwayatStok.AlternatingRowsDefaultCellStyle.BackColor = altBg;
             dgvRiwayatStok.AlternatingRowsDefaultCellStyle.ForeColor = WarnaTeksGelap;
             dgvRiwayatStok.AlternatingRowsDefaultCellStyle.SelectionBackColor = selBg;
             dgvRiwayatStok.AlternatingRowsDefaultCellStyle.SelectionForeColor = WarnaTeksGelap;
 
+            dgvRiwayatStok.ThemeStyle.BackColor = Color.White;
+            dgvRiwayatStok.ThemeStyle.GridColor = gridSoft;
             dgvRiwayatStok.ThemeStyle.HeaderStyle.BackColor = headerBg;
             dgvRiwayatStok.ThemeStyle.HeaderStyle.ForeColor = Color.White;
+            dgvRiwayatStok.ThemeStyle.HeaderStyle.Height = 42;
             dgvRiwayatStok.ThemeStyle.RowsStyle.BackColor = Color.White;
+            dgvRiwayatStok.ThemeStyle.RowsStyle.Height = 52;
             dgvRiwayatStok.ThemeStyle.RowsStyle.SelectionBackColor = selBg;
             dgvRiwayatStok.ThemeStyle.RowsStyle.SelectionForeColor = WarnaTeksGelap;
             dgvRiwayatStok.ThemeStyle.AlternatingRowsStyle.BackColor = altBg;
             dgvRiwayatStok.ThemeStyle.AlternatingRowsStyle.SelectionBackColor = selBg;
             dgvRiwayatStok.ThemeStyle.AlternatingRowsStyle.SelectionForeColor = WarnaTeksGelap;
+
+            foreach (DataGridViewColumn col in dgvRiwayatStok.Columns)
+            {
+                col.SortMode = DataGridViewColumnSortMode.NotSortable;
+            }
+
+            AturKolomRiwayat(colKodeMutasi, 58F, DataGridViewContentAlignment.MiddleLeft);
+            AturKolomRiwayat(colWaktu, 64F, DataGridViewContentAlignment.MiddleLeft);
+            AturKolomRiwayat(colProduk, 164F, DataGridViewContentAlignment.MiddleLeft);
+            AturKolomRiwayat(colJenis, 78F, DataGridViewContentAlignment.MiddleCenter, Padding.Empty);
+            AturKolomRiwayat(colJumlah, 56F, DataGridViewContentAlignment.MiddleCenter, Padding.Empty);
+            AturKolomRiwayat(colStok, 68F, DataGridViewContentAlignment.MiddleCenter, Padding.Empty);
+            AturKolomRiwayat(colKeterangan, 192F, DataGridViewContentAlignment.MiddleLeft);
+            AturKolomRiwayat(colAksi, 46F, DataGridViewContentAlignment.MiddleCenter, Padding.Empty);
+        }
+
+        private static void AturKolomRiwayat(DataGridViewColumn col, float fillWeight, DataGridViewContentAlignment align, Padding? padding = null)
+        {
+            col.FillWeight = fillWeight;
+            col.HeaderCell.Style.Alignment = align;
+            col.DefaultCellStyle.Alignment = align;
+            if (padding.HasValue)
+            {
+                col.HeaderCell.Style.Padding = padding.Value;
+                col.DefaultCellStyle.Padding = padding.Value;
+            }
         }
 
         private void MuatDataRiwayat()
@@ -446,26 +483,27 @@ namespace ProjekPL_Gabungan
 
             if (e.ColumnIndex == 1)
             {
-                e.PaintBackground(e.CellBounds, true);
-                Rectangle topRect = new Rectangle(e.CellBounds.Left + 6, e.CellBounds.Top + 7, e.CellBounds.Width - 10, 19);
-                Rectangle botRect = new Rectangle(e.CellBounds.Left + 6, e.CellBounds.Top + 26, e.CellBounds.Width - 10, 18);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
+                int textW = Math.Max(20, e.CellBounds.Width - 12);
+                Rectangle topRect = new Rectangle(e.CellBounds.Left + 6, e.CellBounds.Top + 8, textW, 18);
+                Rectangle botRect = new Rectangle(e.CellBounds.Left + 6, e.CellBounds.Top + 26, textW, 18);
 
-                using (Font fTop = BuatFont(8.5F, FontStyle.Regular))
-                using (Font fBot = BuatFont(7.8F, FontStyle.Regular))
+                using (Font fTop = BuatFont(8.4F, FontStyle.Regular))
+                using (Font fBot = BuatFont(7.6F, FontStyle.Regular))
                 {
                     TextRenderer.DrawText(e.Graphics, UiHelper.FormatTanggalSingkat(item.Tanggal), fTop,
-                        topRect, WarnaTeksGelap, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                        topRect, WarnaTeksGelap, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
                     TextRenderer.DrawText(e.Graphics, UiHelper.FormatJam(item.Tanggal), fBot,
-                        botRect, Color.FromArgb(148, 163, 184), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                        botRect, Color.FromArgb(148, 163, 184), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
                 }
                 e.Handled = true;
             }
             else if (e.ColumnIndex == 2)
             {
-                e.PaintBackground(e.CellBounds, true);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-                int iconSize = 28;
+                int iconSize = 26;
                 int iconX = e.CellBounds.Left + 6;
                 int iconY = e.CellBounds.Top + (e.CellBounds.Height - iconSize) / 2;
                 Rectangle iconRect = new Rectangle(iconX, iconY, iconSize, iconSize);
@@ -476,23 +514,27 @@ namespace ProjekPL_Gabungan
                     e.Graphics.FillPath(bg, path);
                 }
 
-                using (Font fEmoji = new Font("Segoe UI Emoji", 9.5F, FontStyle.Regular))
+                using (Font fEmoji = new Font("Segoe UI Emoji", 9F, FontStyle.Regular))
                 {
                     TextRenderer.DrawText(e.Graphics, "☕", fEmoji,
                         iconRect, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                 }
 
-                Rectangle textRect = new Rectangle(iconX + iconSize + 10, e.CellBounds.Top,
-                    Math.Max(20, e.CellBounds.Width - (iconSize + 20)), e.CellBounds.Height);
+                int textLeft = iconX + iconSize + 8;
+                Rectangle textRect = new Rectangle(
+                    textLeft,
+                    e.CellBounds.Top,
+                    Math.Max(20, e.CellBounds.Right - textLeft - 4),
+                    e.CellBounds.Height);
 
                 TextRenderer.DrawText(e.Graphics, item.NamaMenu ?? "", e.CellStyle.Font,
-                    textRect, WarnaTeksGelap, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                    textRect, WarnaTeksGelap, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
                 e.Handled = true;
             }
             else if (e.ColumnIndex == 3)
             {
-                e.PaintBackground(e.CellBounds, true);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
                 bool masuk = string.Equals(item.Jenis, "Masuk", StringComparison.OrdinalIgnoreCase);
@@ -500,7 +542,7 @@ namespace ProjekPL_Gabungan
                 Color fgBadge = masuk ? Color.FromArgb(21, 128, 61) : Color.FromArgb(185, 28, 28);
                 string teksBadge = masuk ? "↓ Masuk" : "↑ Keluar";
 
-                int badgeW = Math.Min(78, e.CellBounds.Width - 6);
+                int badgeW = Math.Min(70, Math.Max(46, e.CellBounds.Width - 6));
                 int badgeH = 24;
                 Rectangle badgeRect = new Rectangle(
                     e.CellBounds.Left + (e.CellBounds.Width - badgeW) / 2,
@@ -513,7 +555,7 @@ namespace ProjekPL_Gabungan
                     e.Graphics.FillPath(b, path);
                 }
 
-                using (Font fBadge = BuatFont(7.8F, FontStyle.Bold))
+                using (Font fBadge = BuatFont(7.6F, FontStyle.Bold))
                 {
                     TextRenderer.DrawText(e.Graphics, teksBadge, fBadge,
                         badgeRect, fgBadge, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
@@ -523,12 +565,12 @@ namespace ProjekPL_Gabungan
             }
             else if (e.ColumnIndex == 4)
             {
-                e.PaintBackground(e.CellBounds, true);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
                 bool masuk = item.Jumlah > 0;
                 Color fgColor = masuk ? Color.FromArgb(21, 128, 61) : Color.FromArgb(185, 28, 28);
                 string teksJumlah = masuk ? "+" + item.Jumlah : item.Jumlah.ToString();
 
-                using (Font fJumlah = BuatFont(9F, FontStyle.Bold))
+                using (Font fJumlah = BuatFont(8.8F, FontStyle.Bold))
                 {
                     TextRenderer.DrawText(e.Graphics, teksJumlah, fJumlah,
                         e.CellBounds, fgColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
@@ -537,26 +579,32 @@ namespace ProjekPL_Gabungan
             }
             else if (e.ColumnIndex == 5)
             {
-                e.PaintBackground(e.CellBounds, true);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
                 string teksSebelum = item.StokSebelum + " → ";
                 string teksSesudah = item.StokAkhir.ToString();
 
-                using (Font fontNormal = BuatFont(8.5F, FontStyle.Regular))
-                using (Font fontBold = BuatFont(8.5F, FontStyle.Bold))
+                using (Font fontNormal = BuatFont(8.4F, FontStyle.Regular))
+                using (Font fontBold = BuatFont(8.4F, FontStyle.Bold))
                 {
-                    Size szSebelum = TextRenderer.MeasureText(teksSebelum, fontNormal);
+                    Size szSebelum = TextRenderer.MeasureText(teksSebelum, fontNormal, Size.Empty, TextFormatFlags.NoPadding);
+                    Size szSesudah = TextRenderer.MeasureText(teksSesudah, fontBold, Size.Empty, TextFormatFlags.NoPadding);
+                    int totalW = szSebelum.Width + szSesudah.Width;
+                    int startX = e.CellBounds.Left + Math.Max(4, (e.CellBounds.Width - totalW) / 2);
 
-                    Rectangle rectSebelum = new Rectangle(e.CellBounds.Left + 6, e.CellBounds.Top, szSebelum.Width, e.CellBounds.Height);
-                    Rectangle rectSesudah = new Rectangle(rectSebelum.Right - 4, e.CellBounds.Top, e.CellBounds.Width - szSebelum.Width, e.CellBounds.Height);
+                    Rectangle rectSebelum = new Rectangle(startX, e.CellBounds.Top, szSebelum.Width, e.CellBounds.Height);
+                    Rectangle rectSesudah = new Rectangle(startX + szSebelum.Width, e.CellBounds.Top,
+                        Math.Max(12, e.CellBounds.Right - (startX + szSebelum.Width) - 2), e.CellBounds.Height);
 
-                    TextRenderer.DrawText(e.Graphics, teksSebelum, fontNormal, rectSebelum, WarnaTeksAbu, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
-                    TextRenderer.DrawText(e.Graphics, teksSesudah, fontBold, rectSesudah, WarnaTeksGelap, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                    TextRenderer.DrawText(e.Graphics, teksSebelum, fontNormal, rectSebelum, WarnaTeksAbu,
+                        TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                    TextRenderer.DrawText(e.Graphics, teksSesudah, fontBold, rectSesudah, WarnaTeksGelap,
+                        TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 }
                 e.Handled = true;
             }
             else if (e.ColumnIndex == 7)
             {
-                e.PaintBackground(e.CellBounds, true);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
                 int boxSize = 28;

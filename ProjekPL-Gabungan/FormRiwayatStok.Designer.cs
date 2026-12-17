@@ -734,6 +734,11 @@
             dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
             dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(48)))), ((int)(((byte)(63)))));
             this.dgvRiwayatStok.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
+            this.dgvRiwayatStok.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvRiwayatStok.BackgroundColor = System.Drawing.Color.White;
+            this.dgvRiwayatStok.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvRiwayatStok.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
+            this.dgvRiwayatStok.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(54)))), ((int)(((byte)(71)))));
             dataGridViewCellStyle2.Font = new System.Drawing.Font("Poppins", 8.2F, System.Drawing.FontStyle.Bold);
@@ -742,7 +747,7 @@
             dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.White;
             dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
             this.dgvRiwayatStok.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
-            this.dgvRiwayatStok.ColumnHeadersHeight = 36;
+            this.dgvRiwayatStok.ColumnHeadersHeight = 42;
             this.dgvRiwayatStok.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colKodeMutasi,
             this.colWaktu,
@@ -760,7 +765,7 @@
             dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(48)))), ((int)(((byte)(63)))));
             dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvRiwayatStok.DefaultCellStyle = dataGridViewCellStyle3;
-            this.dgvRiwayatStok.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(224)))), ((int)(((byte)(229)))));
+            this.dgvRiwayatStok.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
             this.dgvRiwayatStok.Location = new System.Drawing.Point(16, 60);
             this.dgvRiwayatStok.MultiSelect = false;
             this.dgvRiwayatStok.Name = "dgvRiwayatStok";
@@ -784,11 +789,12 @@
             this.dgvRiwayatStok.ThemeStyle.AlternatingRowsStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(48)))), ((int)(((byte)(63)))));
             this.dgvRiwayatStok.ThemeStyle.AlternatingRowsStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
             this.dgvRiwayatStok.ThemeStyle.AlternatingRowsStyle.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(48)))), ((int)(((byte)(63)))));
-            this.dgvRiwayatStok.ThemeStyle.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(224)))), ((int)(((byte)(229)))));
+            this.dgvRiwayatStok.ThemeStyle.BackColor = System.Drawing.Color.White;
+            this.dgvRiwayatStok.ThemeStyle.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
             this.dgvRiwayatStok.ThemeStyle.HeaderStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(54)))), ((int)(((byte)(71)))));
             this.dgvRiwayatStok.ThemeStyle.HeaderStyle.Font = new System.Drawing.Font("Poppins", 8.2F, System.Drawing.FontStyle.Bold);
             this.dgvRiwayatStok.ThemeStyle.HeaderStyle.HeaightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.dgvRiwayatStok.ThemeStyle.HeaderStyle.Height = 36;
+            this.dgvRiwayatStok.ThemeStyle.HeaderStyle.Height = 42;
             this.dgvRiwayatStok.ThemeStyle.ReadOnly = true;
             this.dgvRiwayatStok.ThemeStyle.RowsStyle.Font = new System.Drawing.Font("Poppins", 9F);
             this.dgvRiwayatStok.ThemeStyle.RowsStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(48)))), ((int)(((byte)(63)))));
@@ -798,7 +804,7 @@
             // 
             // colKodeMutasi
             // 
-            this.colKodeMutasi.FillWeight = 76F;
+            this.colKodeMutasi.FillWeight = 58F;
             this.colKodeMutasi.HeaderText = "ID";
             this.colKodeMutasi.MinimumWidth = 8;
             this.colKodeMutasi.Name = "colKodeMutasi";
@@ -806,7 +812,7 @@
             // 
             // colWaktu
             // 
-            this.colWaktu.FillWeight = 74F;
+            this.colWaktu.FillWeight = 64F;
             this.colWaktu.HeaderText = "WAKTU";
             this.colWaktu.MinimumWidth = 8;
             this.colWaktu.Name = "colWaktu";
@@ -814,7 +820,7 @@
             // 
             // colProduk
             // 
-            this.colProduk.FillWeight = 148F;
+            this.colProduk.FillWeight = 164F;
             this.colProduk.HeaderText = "PRODUK";
             this.colProduk.MinimumWidth = 8;
             this.colProduk.Name = "colProduk";
@@ -822,7 +828,7 @@
             // 
             // colJenis
             // 
-            this.colJenis.FillWeight = 90F;
+            this.colJenis.FillWeight = 78F;
             this.colJenis.HeaderText = "JENIS";
             this.colJenis.MinimumWidth = 8;
             this.colJenis.Name = "colJenis";
@@ -830,7 +836,7 @@
             // 
             // colJumlah
             // 
-            this.colJumlah.FillWeight = 64F;
+            this.colJumlah.FillWeight = 56F;
             this.colJumlah.HeaderText = "JUMLAH";
             this.colJumlah.MinimumWidth = 8;
             this.colJumlah.Name = "colJumlah";
@@ -838,7 +844,7 @@
             // 
             // colStok
             // 
-            this.colStok.FillWeight = 82F;
+            this.colStok.FillWeight = 68F;
             this.colStok.HeaderText = "STOK";
             this.colStok.MinimumWidth = 8;
             this.colStok.Name = "colStok";
@@ -846,7 +852,7 @@
             // 
             // colKeterangan
             // 
-            this.colKeterangan.FillWeight = 142F;
+            this.colKeterangan.FillWeight = 192F;
             this.colKeterangan.HeaderText = "KETERANGAN";
             this.colKeterangan.MinimumWidth = 8;
             this.colKeterangan.Name = "colKeterangan";
@@ -854,7 +860,7 @@
             // 
             // colAksi
             // 
-            this.colAksi.FillWeight = 52F;
+            this.colAksi.FillWeight = 46F;
             this.colAksi.HeaderText = "AKSI";
             this.colAksi.MinimumWidth = 8;
             this.colAksi.Name = "colAksi";
