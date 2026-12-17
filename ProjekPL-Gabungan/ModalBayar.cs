@@ -23,7 +23,7 @@ namespace ProjekPL_Gabungan
         public Transaksi TransaksiBerhasil { get; private set; }
 
         public ModalBayar()
-            : this(new List<CartItem>(), "Umum", new RingkasanKeranjang())
+            : this(new List<CartItem>(), string.Empty, new RingkasanKeranjang())
         {
         }
 
@@ -31,7 +31,7 @@ namespace ProjekPL_Gabungan
         {
             InitializeComponent();
             _keranjang = keranjang ?? new List<CartItem>();
-            _namaPelanggan = string.IsNullOrWhiteSpace(namaPelanggan) ? "Umum" : namaPelanggan.Trim();
+            _namaPelanggan = (namaPelanggan ?? string.Empty).Trim();
             _ringkasan = ringkasan ?? _kasirService.HitungRingkasanKeranjang(_keranjang);
 
             HubungkanEvent();

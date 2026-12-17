@@ -71,6 +71,11 @@ namespace ProjekPL_Gabungan.Services
                 return ServiceResult<Transaksi>.Fail("Keranjang belanja masih kosong.");
             }
 
+            if (string.IsNullOrWhiteSpace(namaPelanggan))
+            {
+                return ServiceResult<Transaksi>.Fail("Nama pelanggan wajib diisi.");
+            }
+
             string metode = NormalisasiMetode(metodePembayaran);
             if (metode == null)
             {
@@ -135,7 +140,7 @@ namespace ProjekPL_Gabungan.Services
                             TanggalTransaksi = nowStr,
                             IdUser = UserSession.CurrentUserId.Value,
                             NamaKasir = UserSession.CurrentNamaLengkap,
-                            NamaPelanggan = string.IsNullOrWhiteSpace(namaPelanggan) ? "Umum" : namaPelanggan.Trim(),
+                            NamaPelanggan = namaPelanggan.Trim(),
                             Subtotal = ringkasan.Subtotal,
                             Ppn = ringkasan.Ppn,
                             TotalHarga = ringkasan.TotalHarga,

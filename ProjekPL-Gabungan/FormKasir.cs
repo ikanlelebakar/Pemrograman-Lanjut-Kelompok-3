@@ -707,9 +707,15 @@ namespace ProjekPL_Gabungan
                 return;
             }
 
-            string namaPelanggan = string.IsNullOrWhiteSpace(txtNamaPelanggan.Text)
-                ? "Umum"
-                : txtNamaPelanggan.Text.Trim();
+            if (string.IsNullOrWhiteSpace(txtNamaPelanggan.Text))
+            {
+                MessageBox.Show("Nama pelanggan wajib diisi sebelum melanjutkan pembayaran.", "Peringatan",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtNamaPelanggan.Focus();
+                return;
+            }
+
+            string namaPelanggan = txtNamaPelanggan.Text.Trim();
             RingkasanKeranjang ringkasan = _kasirService.HitungRingkasanKeranjang(_keranjang);
 
             using (Form overlay = new Form

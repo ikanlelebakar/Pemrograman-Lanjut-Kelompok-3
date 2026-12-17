@@ -970,7 +970,7 @@
             this.txtNamaPelanggan.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.txtNamaPelanggan.Name = "txtNamaPelanggan";
             this.txtNamaPelanggan.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(125)))), ((int)(((byte)(137)))), ((int)(((byte)(149)))));
-            this.txtNamaPelanggan.PlaceholderText = "Nama Pelanggan";
+            this.txtNamaPelanggan.PlaceholderText = "Nama Pelanggan (wajib diisi)...";
             this.txtNamaPelanggan.SelectedText = "";
             this.txtNamaPelanggan.Size = new System.Drawing.Size(270, 37);
             this.txtNamaPelanggan.TabIndex = 49;
