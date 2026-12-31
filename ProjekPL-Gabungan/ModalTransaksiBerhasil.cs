@@ -22,6 +22,7 @@ namespace ProjekPL_Gabungan
         public ModalTransaksiBerhasil(Transaksi transaksi, List<CartItem> items)
         {
             InitializeComponent();
+            UiHelper.NormalizeFixedLayout(this);
             _transaksi = transaksi ?? new Transaksi();
             _items = items != null ? new List<CartItem>(items) : new List<CartItem>();
             TampilkanData();

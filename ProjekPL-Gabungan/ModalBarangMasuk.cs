@@ -24,6 +24,7 @@ namespace ProjekPL_Gabungan
         public ModalBarangMasuk(List<Models.Menu> daftarProduk)
         {
             InitializeComponent();
+            UiHelper.NormalizeFixedLayout(this);
             _daftarProduk = daftarProduk ?? new List<Models.Menu>();
             this.AcceptButton = btnSimpanStokMasuk;
             this.CancelButton = btnBatal;

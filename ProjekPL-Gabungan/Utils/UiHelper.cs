@@ -2,6 +2,8 @@ using System;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
+using System.Windows.Forms;
+using Guna.UI2.WinForms;
 
 namespace ProjekPL_Gabungan.Utils
 {
@@ -133,6 +135,105 @@ namespace ProjekPL_Gabungan.Utils
         {
             DateTime? dt = ParseTanggal(tanggal);
             return dt.HasValue ? dt.Value.ToString("dd MMMM yyyy, HH:mm", IdCulture) : (tanggal ?? "-");
+        }
+
+        // Kunci ukuran font UI ke 96-DPI pixel agar tidak meluap/terpotong saat Windows Display Scaling > 100%.
+        public static Font CreateFixedFont(string family, float sizeInPoints, FontStyle style = FontStyle.Regular)
+        {
+            return new Font(family, sizeInPoints * 96f / 72f, style, GraphicsUnit.Pixel);
+        }
+
+        public static Font ToFixedPixelFont(Font font)
+        {
+            if (font == null || font.Unit != GraphicsUnit.Point) return font;
+            return new Font(font.FontFamily, font.SizeInPoints * 96f / 72f, font.Style, GraphicsUnit.Pixel, font.GdiCharSet, font.GdiVerticalFont);
+        }
+
+        public static void NormalizeFixedLayout(Form form)
+        {
+            if (form == null) return;
+            form.AutoScaleMode = AutoScaleMode.None;
+            NormalizeControlFonts(form);
+        }
+
+        private static void NormalizeControlFonts(Control ctrl)
+        {
+            if (ctrl.Font != null && ctrl.Font.Unit == GraphicsUnit.Point)
+            {
+                ctrl.Font = ToFixedPixelFont(ctrl.Font);
+            }
+
+            DataGridView dgv = ctrl as DataGridView;
+            if (dgv != null)
+            {
+                NormalizeCellStyleFont(dgv.ColumnHeadersDefaultCellStyle);
+                NormalizeCellStyleFont(dgv.DefaultCellStyle);
+                NormalizeCellStyleFont(dgv.RowsDefaultCellStyle);
+                NormalizeCellStyleFont(dgv.AlternatingRowsDefaultCellStyle);
+                foreach (DataGridViewColumn col in dgv.Columns)
+                {
+                    NormalizeCellStyleFont(col.DefaultCellStyle);
+                }
+            }
+
+            foreach (Control child in ctrl.Controls)
+            {
+                NormalizeControlFonts(child);
+            }
+        }
+
+        private static void NormalizeCellStyleFont(DataGridViewCellStyle style)
+        {
+            if (style != null && style.Font != null && style.Font.Unit == GraphicsUnit.Point)
+            {
+                style.Font = ToFixedPixelFont(style.Font);
+            }
+        }
+
+        public static void UpdatePagination(
+            Guna2Button btnPrev,
+            Guna2Button btnNext,
+            Guna2Button[] pageButtons,
+            int halamanAktif,
+            int totalHalaman,
+            Color activeFill,
+            Color inactiveBorder,
+            Color inactiveFore,
+            int gap = 6)
+        {
+            if (pageButtons == null) return;
+            totalHalaman = Math.Max(1, totalHalaman);
+
+            for (int i = 0; i < pageButtons.Length; i++)
+            {
+                Guna2Button btn = pageButtons[i];
+                int nomorHalaman = i + 1;
+                bool tampil = nomorHalaman <= totalHalaman;
+                btn.Visible = tampil;
+                if (!tampil) continue;
+
+                bool aktif = nomorHalaman == halamanAktif;
+                btn.FillColor = aktif ? activeFill : Color.White;
+                btn.BorderColor = aktif ? activeFill : inactiveBorder;
+                btn.ForeColor = aktif ? Color.White : inactiveFore;
+            }
+
+            if (btnPrev != null) btnPrev.Enabled = halamanAktif > 1;
+            if (btnNext != null) btnNext.Enabled = halamanAktif < totalHalaman;
+
+            if (btnNext == null) return;
+            int rightEdge = btnNext.Left;
+            for (int i = pageButtons.Length - 1; i >= 0; i--)
+            {
+                Guna2Button btn = pageButtons[i];
+                if (!btn.Visible) continue;
+                btn.Left = rightEdge - gap - btn.Width;
+                rightEdge = btn.Left;
+            }
+            if (btnPrev != null)
+            {
+                btnPrev.Left = rightEdge - gap - btnPrev.Width;
+            }
         }
     }
 }

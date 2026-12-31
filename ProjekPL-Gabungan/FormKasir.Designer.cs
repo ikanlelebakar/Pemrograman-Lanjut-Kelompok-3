@@ -323,7 +323,7 @@
             this.lblNamaKasir.BackColor = System.Drawing.Color.Transparent;
             this.lblNamaKasir.Font = new System.Drawing.Font("Poppins", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblNamaKasir.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(84)))), ((int)(((byte)(82)))), ((int)(((byte)(82)))));
-            this.lblNamaKasir.Location = new System.Drawing.Point(1125, 21);
+            this.lblNamaKasir.Location = new System.Drawing.Point(1138, 29);
             this.lblNamaKasir.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.lblNamaKasir.Name = "lblNamaKasir";
             this.lblNamaKasir.Size = new System.Drawing.Size(66, 18);
@@ -2236,7 +2236,7 @@
             // 
             this.picProfilKasir.Image = global::ProjekPL_Gabungan.Properties.Resources.Image1;
             this.picProfilKasir.ImageRotate = 0F;
-            this.picProfilKasir.Location = new System.Drawing.Point(1197, 12);
+            this.picProfilKasir.Location = new System.Drawing.Point(1210, 20);
             this.picProfilKasir.Name = "picProfilKasir";
             this.picProfilKasir.Size = new System.Drawing.Size(34, 34);
             this.picProfilKasir.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;

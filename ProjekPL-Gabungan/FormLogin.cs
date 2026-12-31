@@ -56,6 +56,7 @@ namespace ProjekPL_Gabungan
         public FormLogin()
         {
             InitializeComponent();
+            UiHelper.NormalizeFixedLayout(this);
             Instance = this;
 
             txtPassword.UseSystemPasswordChar = true;

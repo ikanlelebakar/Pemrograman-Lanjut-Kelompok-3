@@ -30,6 +30,7 @@ namespace ProjekPL_Gabungan
         public ModalBayar(List<CartItem> keranjang, string namaPelanggan, RingkasanKeranjang ringkasan)
         {
             InitializeComponent();
+            UiHelper.NormalizeFixedLayout(this);
             _keranjang = keranjang ?? new List<CartItem>();
             _namaPelanggan = (namaPelanggan ?? string.Empty).Trim();
             _ringkasan = ringkasan ?? _kasirService.HitungRingkasanKeranjang(_keranjang);

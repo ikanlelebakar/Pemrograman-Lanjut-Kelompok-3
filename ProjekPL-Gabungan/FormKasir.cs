@@ -33,6 +33,7 @@ namespace ProjekPL_Gabungan
         public FormKasir()
         {
             InitializeComponent();
+            UiHelper.NormalizeFixedLayout(this);
 
             this.StartPosition = FormStartPosition.CenterScreen;
             SiapkanContainerDinamis();
@@ -42,7 +43,7 @@ namespace ProjekPL_Gabungan
         private Font BuatFont(float size, FontStyle style = FontStyle.Regular)
         {
             string family = FontFamily.Families.Any(f => f.Name == "Poppins") ? "Poppins" : "Segoe UI";
-            return new Font(family, size, style);
+            return UiHelper.CreateFixedFont(family, size, style);
         }
 
         private void SiapkanContainerDinamis()

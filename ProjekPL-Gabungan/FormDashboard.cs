@@ -16,6 +16,7 @@ namespace ProjekPL_Gabungan
         public FormDashboard()
         {
             InitializeComponent();
+            UiHelper.NormalizeFixedLayout(this);
 
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.None;
@@ -178,7 +179,7 @@ namespace ProjekPL_Gabungan
         private static Font Font(float size, FontStyle style = FontStyle.Regular)
         {
             string family = FontFamily.Families.Any(f => f.Name == "Poppins") ? "Poppins" : "Segoe UI";
-            return new Font(family, size, style);
+            return UiHelper.CreateFixedFont(family, size, style);
         }
 
         internal static void StyleGrid(Guna2DataGridView grid, int rowHeight)
