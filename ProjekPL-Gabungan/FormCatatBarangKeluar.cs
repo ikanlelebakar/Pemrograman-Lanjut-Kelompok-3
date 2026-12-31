@@ -40,6 +40,7 @@ namespace ProjekPL_Gabungan
         public FormCatatBarangKeluar()
         {
             InitializeComponent();
+            UiHelper.NormalizeFixedLayout(this);
 
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.None;
@@ -71,7 +72,7 @@ namespace ProjekPL_Gabungan
         private Font BuatFont(float size, FontStyle style = FontStyle.Regular)
         {
             string family = FontFamily.Families.Any(f => f.Name == "Poppins") ? "Poppins" : "Segoe UI";
-            return new Font(family, size, style);
+            return UiHelper.CreateFixedFont(family, size, style);
         }
 
         private void SiapkanKontrolTambahan()
@@ -527,19 +528,20 @@ namespace ProjekPL_Gabungan
             }
 
             lblInfoPenyesuaian.Text = string.Format("Menampilkan {0} dari {1} catatan", dataHalaman.Count, _daftarPenyesuaian.Count);
-            PerbaruiTombolHalaman();
+            PerbaruiTombolHalaman(totalHal);
         }
 
-        private void PerbaruiTombolHalaman()
+        private void PerbaruiTombolHalaman(int totalHal)
         {
-            for (int i = 0; i < _tombolHalaman.Length; i++)
-            {
-                Guna2Button btn = _tombolHalaman[i];
-                bool aktif = (i + 1) == _halamanAktif;
-                btn.FillColor = aktif ? WarnaUtama : Color.White;
-                btn.BorderColor = aktif ? WarnaUtama : WarnaBorder;
-                btn.ForeColor = aktif ? Color.White : WarnaTeksAbu;
-            }
+            UiHelper.UpdatePagination(
+                btnHalamanSebelumnya,
+                btnHalamanSelanjutnya,
+                _tombolHalaman,
+                _halamanAktif,
+                totalHal,
+                WarnaUtama,
+                WarnaBorder,
+                WarnaTeksAbu);
         }
 
         private void SetTombolAlasanAktif(Guna2Button tombolTerpilih, string alasan)
@@ -613,7 +615,7 @@ namespace ProjekPL_Gabungan
                     e.Graphics.FillPath(bg, path);
                 }
 
-                using (Font fEmoji = new Font("Segoe UI Emoji", 9.5F, FontStyle.Regular))
+                using (Font fEmoji = UiHelper.CreateFixedFont("Segoe UI Emoji", 9.5F, FontStyle.Regular))
                 {
                     TextRenderer.DrawText(e.Graphics, "☕", fEmoji,
                         iconRect, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);

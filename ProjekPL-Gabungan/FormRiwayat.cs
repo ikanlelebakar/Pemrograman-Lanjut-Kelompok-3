@@ -46,6 +46,7 @@ namespace ProjekPL_Gabungan
         public FormRiwayat()
         {
             InitializeComponent();
+            UiHelper.NormalizeFixedLayout(this);
             SiapkanSlotDanPanel();
             HubungkanEvent();
         }
@@ -53,7 +54,7 @@ namespace ProjekPL_Gabungan
         private Font BuatFont(float size, FontStyle style = FontStyle.Regular)
         {
             string family = FontFamily.Families.Any(f => f.Name == "Poppins") ? "Poppins" : "Segoe UI";
-            return new Font(family, size, style);
+            return UiHelper.CreateFixedFont(family, size, style);
         }
 
         private void SiapkanSlotDanPanel()
@@ -100,6 +101,7 @@ namespace ProjekPL_Gabungan
             txtCariNoTransaksi.TextChanged += txtCariNoTransaksi_TextChanged;
 
             btnHalamanSebelumnya.Click += btnHalamanSebelumnya_Click;
+            btnHalaman1.Click += btnHalaman1_Click;
             btnHalaman2.Click += btnHalaman2_Click;
             btnHalaman3.Click += btnHalaman3_Click;
             btnHalamanSelanjutnya.Click += btnHalamanSelanjutnya_Click;
@@ -143,6 +145,12 @@ namespace ProjekPL_Gabungan
                 _halamanAktif--;
                 RenderBarisHalaman();
             }
+        }
+
+        private void btnHalaman1_Click(object sender, EventArgs e)
+        {
+            _halamanAktif = 1;
+            RenderBarisHalaman();
         }
 
         private void btnHalaman2_Click(object sender, EventArgs e)
@@ -273,6 +281,15 @@ namespace ProjekPL_Gabungan
             }
 
             lblInfoRiwayat.Text = string.Format("Menampilkan {0} dari {1} catatan", halaman.Count, _daftarTransaksi.Count);
+            UiHelper.UpdatePagination(
+                btnHalamanSebelumnya,
+                btnHalamanSelanjutnya,
+                new[] { btnHalaman1, btnHalaman2, btnHalaman3 },
+                _halamanAktif,
+                totalHal,
+                Color.FromArgb(22, 48, 63),
+                Color.FromArgb(172, 180, 194),
+                Color.FromArgb(22, 48, 63));
         }
 
         private void KosongkanDetail()
