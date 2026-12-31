@@ -37,6 +37,7 @@ namespace ProjekPL_Gabungan
         public FormTambahProduk()
         {
             InitializeComponent();
+            UiHelper.NormalizeFixedLayout(this);
 
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.None;
@@ -399,19 +400,20 @@ namespace ProjekPL_Gabungan
             }
 
             lblInfoProduk.Text = string.Format("Menampilkan {0} dari {1} produk", dataHalaman.Count, _daftarProduk.Count);
-            PerbaruiTampilanTombolHalaman();
+            PerbaruiTampilanTombolHalaman(totalHalaman);
         }
 
-        private void PerbaruiTampilanTombolHalaman()
+        private void PerbaruiTampilanTombolHalaman(int totalHalaman)
         {
-            Guna2Button[] tombolHal = { btnHalaman1, btnHalaman2, btnHalaman3 };
-            for (int i = 0; i < tombolHal.Length; i++)
-            {
-                bool aktif = (i + 1) == _halamanAktif;
-                tombolHal[i].FillColor = aktif ? WarnaUtama : Color.White;
-                tombolHal[i].BorderColor = aktif ? WarnaUtama : WarnaBorder;
-                tombolHal[i].ForeColor = aktif ? Color.White : WarnaMuted;
-            }
+            UiHelper.UpdatePagination(
+                btnHalamanSebelumnya,
+                btnHalamanSelanjutnya,
+                new[] { btnHalaman1, btnHalaman2, btnHalaman3 },
+                _halamanAktif,
+                totalHalaman,
+                WarnaUtama,
+                WarnaBorder,
+                WarnaMuted);
         }
 
         private void UpdateKartuStatistik()
@@ -681,7 +683,7 @@ namespace ProjekPL_Gabungan
                     {
                         e.Graphics.FillPath(bg, path);
                     }
-                    using (Font fEmoji = new Font("Segoe UI Emoji", 9.5F, FontStyle.Regular))
+                    using (Font fEmoji = UiHelper.CreateFixedFont("Segoe UI Emoji", 9.5F, FontStyle.Regular))
                     {
                         TextRenderer.DrawText(e.Graphics, "☕", fEmoji,
                             thumbRect, WarnaMuted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
@@ -768,7 +770,7 @@ namespace ProjekPL_Gabungan
                     e.Graphics.FillPath(b, path);
                 }
 
-                using (Font fBadge = new Font("Poppins", 7.5F, FontStyle.Bold))
+                using (Font fBadge = UiHelper.CreateFixedFont("Poppins", 7.5F, FontStyle.Bold))
                 {
                     TextRenderer.DrawText(e.Graphics, "● " + status, fBadge,
                         rect, fgBadge, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);

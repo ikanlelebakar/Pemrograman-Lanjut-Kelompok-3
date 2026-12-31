@@ -44,7 +44,6 @@
             this.lblPageSubtitle = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.txtSearch = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblTanggal = new Guna.UI2.WinForms.Guna2HtmlLabel();
-            this.picNotif = new Guna.UI2.WinForms.Guna2PictureBox();
             this.pnlKartuTotalProduk = new Guna.UI2.WinForms.Guna2Panel();
             this.picKartuTotalProduk = new Guna.UI2.WinForms.Guna2PictureBox();
             this.lblNilaiTotalProduk = new Guna.UI2.WinForms.Guna2HtmlLabel();
@@ -112,7 +111,6 @@
             this.lblDataProdukTitle = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.pnlSidebar.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picLogo)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.picNotif)).BeginInit();
             this.pnlKartuTotalProduk.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picKartuTotalProduk)).BeginInit();
             this.pnlKartuTersedia.SuspendLayout();
@@ -341,19 +339,6 @@
             this.lblTanggal.Size = new System.Drawing.Size(84, 25);
             this.lblTanggal.TabIndex = 5;
             this.lblTanggal.Text = "12 June 2026";
-            // 
-            // picNotif
-            // 
-            this.picNotif.BackColor = System.Drawing.Color.Transparent;
-            this.picNotif.Image = global::ProjekPL_Gabungan.Properties.Resources.icon_bell;
-            this.picNotif.ImageRotate = 0F;
-            this.picNotif.Location = new System.Drawing.Point(1248, 28);
-            this.picNotif.Name = "picNotif";
-            this.picNotif.Size = new System.Drawing.Size(22, 22);
-            this.picNotif.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.picNotif.TabIndex = 6;
-            this.picNotif.TabStop = false;
-            this.picNotif.UseTransparentBackground = true;
             // 
             // pnlKartuTotalProduk
             // 
@@ -1378,8 +1363,7 @@
             // FormTambahProduk
             // 
             this.AccessibleRole = System.Windows.Forms.AccessibleRole.Window;
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(247)))), ((int)(((byte)(248)))));
             this.ClientSize = new System.Drawing.Size(1366, 768);
             this.Controls.Add(this.pnlDataProduk);
@@ -1388,7 +1372,6 @@
             this.Controls.Add(this.pnlKartuMenipis);
             this.Controls.Add(this.pnlKartuTersedia);
             this.Controls.Add(this.pnlKartuTotalProduk);
-            this.Controls.Add(this.picNotif);
             this.Controls.Add(this.lblTanggal);
             this.Controls.Add(this.txtSearch);
             this.Controls.Add(this.lblPageSubtitle);
@@ -1405,7 +1388,6 @@
             this.Text = "Tambah Produk";
             this.pnlSidebar.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.picLogo)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.picNotif)).EndInit();
             this.pnlKartuTotalProduk.ResumeLayout(false);
             this.pnlKartuTotalProduk.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picKartuTotalProduk)).EndInit();
@@ -1444,7 +1426,6 @@
         private Guna.UI2.WinForms.Guna2HtmlLabel lblPageSubtitle;
         private Guna.UI2.WinForms.Guna2TextBox txtSearch;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblTanggal;
-        private Guna.UI2.WinForms.Guna2PictureBox picNotif;
         private Guna.UI2.WinForms.Guna2Panel pnlKartuTotalProduk;
         private Guna.UI2.WinForms.Guna2PictureBox picKartuTotalProduk;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblNilaiTotalProduk;

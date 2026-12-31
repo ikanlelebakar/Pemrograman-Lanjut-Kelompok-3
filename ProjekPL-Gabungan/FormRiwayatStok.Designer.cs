@@ -42,7 +42,6 @@
             this.btnClose = new Guna.UI2.WinForms.Guna2Button();
             this.txtSearch = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblTanggal = new Guna.UI2.WinForms.Guna2HtmlLabel();
-            this.picNotif = new Guna.UI2.WinForms.Guna2PictureBox();
             this.lblPageTitle = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.lblPageSubtitle = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.btnCatatBarangKeluar = new Guna.UI2.WinForms.Guna2Button();
@@ -112,7 +111,6 @@
             this.lblDetailTitle = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.pnlSidebar.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picLogo)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.picNotif)).BeginInit();
             this.pnlKartuTotalMasuk.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picKartuTotalMasuk)).BeginInit();
             this.pnlKartuTotalKeluar.SuspendLayout();
@@ -143,6 +141,7 @@
             this.pnlSidebar.Name = "pnlSidebar";
             this.pnlSidebar.Size = new System.Drawing.Size(237, 768);
             this.pnlSidebar.TabIndex = 0;
+            this.pnlSidebar.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlSidebar_Paint);
             // 
             // btnLogout
             // 
@@ -165,6 +164,7 @@
             this.btnLogout.TabIndex = 5;
             this.btnLogout.Text = "Logout";
             this.btnLogout.UseTransparentBackground = true;
+            this.btnLogout.Click += new System.EventHandler(this.btnLogout_Click_1);
             // 
             // btnRiwayatStok
             // 
@@ -212,6 +212,7 @@
             this.btnTambahProduk.Text = "Tambah Produk";
             this.btnTambahProduk.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
             this.btnTambahProduk.UseTransparentBackground = true;
+            this.btnTambahProduk.Click += new System.EventHandler(this.btnTambahProduk_Click_1);
             // 
             // btnAddKasir
             // 
@@ -232,9 +233,10 @@
             this.btnAddKasir.Name = "btnAddKasir";
             this.btnAddKasir.Size = new System.Drawing.Size(191, 45);
             this.btnAddKasir.TabIndex = 2;
-            this.btnAddKasir.Text = "Add Kasir";
+            this.btnAddKasir.Text = "Tambah Kasir";
             this.btnAddKasir.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
             this.btnAddKasir.UseTransparentBackground = true;
+            this.btnAddKasir.Click += new System.EventHandler(this.btnAddKasir_Click_1);
             // 
             // btnDashboard
             // 
@@ -258,6 +260,7 @@
             this.btnDashboard.Text = "Dashboard";
             this.btnDashboard.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
             this.btnDashboard.UseTransparentBackground = true;
+            this.btnDashboard.Click += new System.EventHandler(this.btnDashboard_Click_1);
             // 
             // picLogo
             // 
@@ -271,6 +274,7 @@
             this.picLogo.TabIndex = 0;
             this.picLogo.TabStop = false;
             this.picLogo.UseTransparentBackground = true;
+            this.picLogo.Click += new System.EventHandler(this.picLogo_Click);
             // 
             // btnClose
             // 
@@ -317,6 +321,7 @@
             this.txtSearch.SelectedText = "";
             this.txtSearch.Size = new System.Drawing.Size(370, 36);
             this.txtSearch.TabIndex = 2;
+            this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged_1);
             // 
             // lblTanggal
             // 
@@ -330,20 +335,7 @@
             this.lblTanggal.TabIndex = 3;
             this.lblTanggal.Text = "12 June 2026";
             this.lblTanggal.TextAlignment = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // picNotif
-            // 
-            this.picNotif.BackColor = System.Drawing.Color.Transparent;
-            this.picNotif.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.picNotif.Image = global::ProjekPL_Gabungan.Properties.Resources.icon_bell;
-            this.picNotif.ImageRotate = 0F;
-            this.picNotif.Location = new System.Drawing.Point(1254, 23);
-            this.picNotif.Name = "picNotif";
-            this.picNotif.Size = new System.Drawing.Size(22, 22);
-            this.picNotif.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.picNotif.TabIndex = 4;
-            this.picNotif.TabStop = false;
-            this.picNotif.UseTransparentBackground = true;
+            this.lblTanggal.Click += new System.EventHandler(this.lblTanggal_Click);
             // 
             // lblPageTitle
             // 
@@ -355,6 +347,7 @@
             this.lblPageTitle.Size = new System.Drawing.Size(219, 38);
             this.lblPageTitle.TabIndex = 5;
             this.lblPageTitle.Text = "Riwayat Stok Produk";
+            this.lblPageTitle.Click += new System.EventHandler(this.lblPageTitle_Click);
             // 
             // lblPageSubtitle
             // 
@@ -366,6 +359,7 @@
             this.lblPageSubtitle.Size = new System.Drawing.Size(333, 24);
             this.lblPageSubtitle.TabIndex = 6;
             this.lblPageSubtitle.Text = "Catatn produk yang masuk, keluar, dan perubahan stok";
+            this.lblPageSubtitle.Click += new System.EventHandler(this.lblPageSubtitle_Click);
             // 
             // btnCatatBarangKeluar
             // 
@@ -404,6 +398,7 @@
             this.btnCatatBarangMasuk.Size = new System.Drawing.Size(190, 40);
             this.btnCatatBarangMasuk.TabIndex = 8;
             this.btnCatatBarangMasuk.Text = "+ Catat Barang Masuk";
+            this.btnCatatBarangMasuk.Click += new System.EventHandler(this.btnCatatBarangMasuk_Click_1);
             // 
             // pnlKartuTotalMasuk
             // 
@@ -416,6 +411,7 @@
             this.pnlKartuTotalMasuk.Name = "pnlKartuTotalMasuk";
             this.pnlKartuTotalMasuk.Size = new System.Drawing.Size(254, 74);
             this.pnlKartuTotalMasuk.TabIndex = 9;
+            this.pnlKartuTotalMasuk.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlKartuTotalMasuk_Paint);
             // 
             // picKartuTotalMasuk
             // 
@@ -429,6 +425,7 @@
             this.picKartuTotalMasuk.TabIndex = 2;
             this.picKartuTotalMasuk.TabStop = false;
             this.picKartuTotalMasuk.UseTransparentBackground = true;
+            this.picKartuTotalMasuk.Click += new System.EventHandler(this.picKartuTotalMasuk_Click);
             // 
             // lblNilaiTotalMasuk
             // 
@@ -440,6 +437,7 @@
             this.lblNilaiTotalMasuk.Size = new System.Drawing.Size(42, 33);
             this.lblNilaiTotalMasuk.TabIndex = 1;
             this.lblNilaiTotalMasuk.Text = "+312";
+            this.lblNilaiTotalMasuk.Click += new System.EventHandler(this.lblNilaiTotalMasuk_Click);
             // 
             // lblJudulTotalMasuk
             // 
@@ -451,6 +449,7 @@
             this.lblJudulTotalMasuk.Size = new System.Drawing.Size(149, 24);
             this.lblJudulTotalMasuk.TabIndex = 0;
             this.lblJudulTotalMasuk.Text = "Total Masuk (bulan ini)";
+            this.lblJudulTotalMasuk.Click += new System.EventHandler(this.lblJudulTotalMasuk_Click);
             // 
             // pnlKartuTotalKeluar
             // 
@@ -463,6 +462,7 @@
             this.pnlKartuTotalKeluar.Name = "pnlKartuTotalKeluar";
             this.pnlKartuTotalKeluar.Size = new System.Drawing.Size(254, 74);
             this.pnlKartuTotalKeluar.TabIndex = 10;
+            this.pnlKartuTotalKeluar.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlKartuTotalKeluar_Paint);
             // 
             // picKartuTotalKeluar
             // 
@@ -476,6 +476,7 @@
             this.picKartuTotalKeluar.TabIndex = 2;
             this.picKartuTotalKeluar.TabStop = false;
             this.picKartuTotalKeluar.UseTransparentBackground = true;
+            this.picKartuTotalKeluar.Click += new System.EventHandler(this.picKartuTotalKeluar_Click);
             // 
             // lblNilaiTotalKeluar
             // 
@@ -487,6 +488,7 @@
             this.lblNilaiTotalKeluar.Size = new System.Drawing.Size(47, 33);
             this.lblNilaiTotalKeluar.TabIndex = 1;
             this.lblNilaiTotalKeluar.Text = "-248";
+            this.lblNilaiTotalKeluar.Click += new System.EventHandler(this.lblNilaiTotalKeluar_Click);
             // 
             // lblJudulTotalKeluar
             // 
@@ -498,6 +500,7 @@
             this.lblJudulTotalKeluar.Size = new System.Drawing.Size(148, 24);
             this.lblJudulTotalKeluar.TabIndex = 0;
             this.lblJudulTotalKeluar.Text = "Total Keluar (bulan ini)";
+            this.lblJudulTotalKeluar.Click += new System.EventHandler(this.lblJudulTotalKeluar_Click);
             // 
             // pnlKartuPerubahanHariIni
             // 
@@ -510,6 +513,7 @@
             this.pnlKartuPerubahanHariIni.Name = "pnlKartuPerubahanHariIni";
             this.pnlKartuPerubahanHariIni.Size = new System.Drawing.Size(254, 74);
             this.pnlKartuPerubahanHariIni.TabIndex = 11;
+            this.pnlKartuPerubahanHariIni.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlKartuPerubahanHariIni_Paint);
             // 
             // picKartuPerubahanHariIni
             // 
@@ -523,6 +527,7 @@
             this.picKartuPerubahanHariIni.TabIndex = 2;
             this.picKartuPerubahanHariIni.TabStop = false;
             this.picKartuPerubahanHariIni.UseTransparentBackground = true;
+            this.picKartuPerubahanHariIni.Click += new System.EventHandler(this.picKartuPerubahanHariIni_Click);
             // 
             // lblNilaiPerubahanHariIni
             // 
@@ -534,6 +539,7 @@
             this.lblNilaiPerubahanHariIni.Size = new System.Drawing.Size(15, 33);
             this.lblNilaiPerubahanHariIni.TabIndex = 1;
             this.lblNilaiPerubahanHariIni.Text = "8";
+            this.lblNilaiPerubahanHariIni.Click += new System.EventHandler(this.lblNilaiPerubahanHariIni_Click);
             // 
             // lblJudulPerubahanHariIni
             // 
@@ -545,6 +551,7 @@
             this.lblJudulPerubahanHariIni.Size = new System.Drawing.Size(118, 24);
             this.lblJudulPerubahanHariIni.TabIndex = 0;
             this.lblJudulPerubahanHariIni.Text = "Perubahan Hari Ini";
+            this.lblJudulPerubahanHariIni.Click += new System.EventHandler(this.lblJudulPerubahanHariIni_Click);
             // 
             // pnlKartuStokMenipis
             // 
@@ -557,6 +564,7 @@
             this.pnlKartuStokMenipis.Name = "pnlKartuStokMenipis";
             this.pnlKartuStokMenipis.Size = new System.Drawing.Size(254, 74);
             this.pnlKartuStokMenipis.TabIndex = 12;
+            this.pnlKartuStokMenipis.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlKartuStokMenipis_Paint);
             // 
             // picKartuStokMenipis
             // 
@@ -570,6 +578,7 @@
             this.picKartuStokMenipis.TabIndex = 2;
             this.picKartuStokMenipis.TabStop = false;
             this.picKartuStokMenipis.UseTransparentBackground = true;
+            this.picKartuStokMenipis.Click += new System.EventHandler(this.picKartuStokMenipis_Click);
             // 
             // lblNilaiStokMenipis
             // 
@@ -581,6 +590,7 @@
             this.lblNilaiStokMenipis.Size = new System.Drawing.Size(83, 33);
             this.lblNilaiStokMenipis.TabIndex = 1;
             this.lblNilaiStokMenipis.Text = "3 Produk";
+            this.lblNilaiStokMenipis.Click += new System.EventHandler(this.lblNilaiStokMenipis_Click);
             // 
             // lblJudulStokMenipis
             // 
@@ -592,6 +602,7 @@
             this.lblJudulStokMenipis.Size = new System.Drawing.Size(82, 24);
             this.lblJudulStokMenipis.TabIndex = 0;
             this.lblJudulStokMenipis.Text = "Stok Menipis";
+            this.lblJudulStokMenipis.Click += new System.EventHandler(this.lblJudulStokMenipis_Click);
             // 
             // pnlDataRiwayat
             // 
@@ -616,6 +627,7 @@
             this.pnlDataRiwayat.Name = "pnlDataRiwayat";
             this.pnlDataRiwayat.Size = new System.Drawing.Size(758, 528);
             this.pnlDataRiwayat.TabIndex = 13;
+            this.pnlDataRiwayat.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlDataRiwayat_Paint);
             // 
             // btnHalamanSelanjutnya
             // 
@@ -635,6 +647,7 @@
             this.btnHalamanSelanjutnya.Size = new System.Drawing.Size(109, 30);
             this.btnHalamanSelanjutnya.TabIndex = 12;
             this.btnHalamanSelanjutnya.Text = "Selanjutnya";
+            this.btnHalamanSelanjutnya.Click += new System.EventHandler(this.btnHalamanSelanjutnya_Click_1);
             // 
             // btnHalaman3
             // 
@@ -654,6 +667,7 @@
             this.btnHalaman3.Size = new System.Drawing.Size(30, 30);
             this.btnHalaman3.TabIndex = 11;
             this.btnHalaman3.Text = "3";
+            this.btnHalaman3.Click += new System.EventHandler(this.btnHalaman3_Click_1);
             // 
             // btnHalaman2
             // 
@@ -673,6 +687,7 @@
             this.btnHalaman2.Size = new System.Drawing.Size(30, 30);
             this.btnHalaman2.TabIndex = 10;
             this.btnHalaman2.Text = "2";
+            this.btnHalaman2.Click += new System.EventHandler(this.btnHalaman2_Click_1);
             // 
             // btnHalaman1
             // 
@@ -692,6 +707,7 @@
             this.btnHalaman1.Size = new System.Drawing.Size(30, 30);
             this.btnHalaman1.TabIndex = 9;
             this.btnHalaman1.Text = "1";
+            this.btnHalaman1.Click += new System.EventHandler(this.btnHalaman1_Click_1);
             // 
             // btnHalamanSebelumnya
             // 
@@ -711,6 +727,7 @@
             this.btnHalamanSebelumnya.Size = new System.Drawing.Size(130, 30);
             this.btnHalamanSebelumnya.TabIndex = 8;
             this.btnHalamanSebelumnya.Text = "Sebelumnya";
+            this.btnHalamanSebelumnya.Click += new System.EventHandler(this.btnHalamanSebelumnya_Click_1);
             // 
             // lblInfoRiwayat
             // 
@@ -722,6 +739,7 @@
             this.lblInfoRiwayat.Size = new System.Drawing.Size(183, 24);
             this.lblInfoRiwayat.TabIndex = 7;
             this.lblInfoRiwayat.Text = "Menampilkan 7 dari 36 produk";
+            this.lblInfoRiwayat.Click += new System.EventHandler(this.lblInfoRiwayat_Click);
             // 
             // dgvRiwayatStok
             // 
@@ -734,11 +752,6 @@
             dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
             dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(48)))), ((int)(((byte)(63)))));
             this.dgvRiwayatStok.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
-            this.dgvRiwayatStok.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvRiwayatStok.BackgroundColor = System.Drawing.Color.White;
-            this.dgvRiwayatStok.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.dgvRiwayatStok.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
-            this.dgvRiwayatStok.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(54)))), ((int)(((byte)(71)))));
             dataGridViewCellStyle2.Font = new System.Drawing.Font("Poppins", 8.2F, System.Drawing.FontStyle.Bold);
@@ -789,7 +802,6 @@
             this.dgvRiwayatStok.ThemeStyle.AlternatingRowsStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(48)))), ((int)(((byte)(63)))));
             this.dgvRiwayatStok.ThemeStyle.AlternatingRowsStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
             this.dgvRiwayatStok.ThemeStyle.AlternatingRowsStyle.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(48)))), ((int)(((byte)(63)))));
-            this.dgvRiwayatStok.ThemeStyle.BackColor = System.Drawing.Color.White;
             this.dgvRiwayatStok.ThemeStyle.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
             this.dgvRiwayatStok.ThemeStyle.HeaderStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(54)))), ((int)(((byte)(71)))));
             this.dgvRiwayatStok.ThemeStyle.HeaderStyle.Font = new System.Drawing.Font("Poppins", 8.2F, System.Drawing.FontStyle.Bold);
@@ -801,6 +813,7 @@
             this.dgvRiwayatStok.ThemeStyle.RowsStyle.Height = 52;
             this.dgvRiwayatStok.ThemeStyle.RowsStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
             this.dgvRiwayatStok.ThemeStyle.RowsStyle.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(48)))), ((int)(((byte)(63)))));
+            this.dgvRiwayatStok.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvRiwayatStok_CellContentClick);
             // 
             // colKodeMutasi
             // 
@@ -887,6 +900,7 @@
             this.btnFilterPeriode.Size = new System.Drawing.Size(148, 32);
             this.btnFilterPeriode.TabIndex = 5;
             this.btnFilterPeriode.Text = "7 hari terakhir";
+            this.btnFilterPeriode.Click += new System.EventHandler(this.btnFilterPeriode_Click_1);
             // 
             // btnFilterPenyesuaian
             // 
@@ -906,6 +920,7 @@
             this.btnFilterPenyesuaian.Size = new System.Drawing.Size(112, 32);
             this.btnFilterPenyesuaian.TabIndex = 4;
             this.btnFilterPenyesuaian.Text = "Penyesuaian";
+            this.btnFilterPenyesuaian.Click += new System.EventHandler(this.btnFilterPenyesuaian_Click);
             // 
             // btnFilterBaru
             // 
@@ -925,6 +940,7 @@
             this.btnFilterBaru.Size = new System.Drawing.Size(102, 32);
             this.btnFilterBaru.TabIndex = 3;
             this.btnFilterBaru.Text = "Produk Baru";
+            this.btnFilterBaru.Click += new System.EventHandler(this.btnFilterBaru_Click);
             // 
             // btnFilterBarangKeluar
             // 
@@ -944,6 +960,7 @@
             this.btnFilterBarangKeluar.Size = new System.Drawing.Size(116, 32);
             this.btnFilterBarangKeluar.TabIndex = 2;
             this.btnFilterBarangKeluar.Text = "Barang Keluar";
+            this.btnFilterBarangKeluar.Click += new System.EventHandler(this.btnFilterBarangKeluar_Click);
             // 
             // btnFilterMasuk
             // 
@@ -963,6 +980,7 @@
             this.btnFilterMasuk.Size = new System.Drawing.Size(116, 32);
             this.btnFilterMasuk.TabIndex = 1;
             this.btnFilterMasuk.Text = "Barang Masuk";
+            this.btnFilterMasuk.Click += new System.EventHandler(this.btnFilterMasuk_Click);
             // 
             // btnFilterSemua
             // 
@@ -982,6 +1000,7 @@
             this.btnFilterSemua.Size = new System.Drawing.Size(73, 32);
             this.btnFilterSemua.TabIndex = 0;
             this.btnFilterSemua.Text = "Semua";
+            this.btnFilterSemua.Click += new System.EventHandler(this.btnFilterSemua_Click);
             // 
             // pnlDetailPerubahan
             // 
@@ -1013,6 +1032,7 @@
             this.pnlDetailPerubahan.Name = "pnlDetailPerubahan";
             this.pnlDetailPerubahan.Size = new System.Drawing.Size(294, 528);
             this.pnlDetailPerubahan.TabIndex = 14;
+            this.pnlDetailPerubahan.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlDetailPerubahan_Paint);
             // 
             // btnBatalkanPerubahan
             // 
@@ -1032,6 +1052,7 @@
             this.btnBatalkanPerubahan.Size = new System.Drawing.Size(262, 40);
             this.btnBatalkanPerubahan.TabIndex = 19;
             this.btnBatalkanPerubahan.Text = "Batalkan Perubahan";
+            this.btnBatalkanPerubahan.Click += new System.EventHandler(this.btnBatalkanPerubahan_Click_1);
             // 
             // btnExportLaporan
             // 
@@ -1066,6 +1087,7 @@
             this.pnlInfoStokMin.Name = "pnlInfoStokMin";
             this.pnlInfoStokMin.Size = new System.Drawing.Size(262, 44);
             this.pnlInfoStokMin.TabIndex = 17;
+            this.pnlInfoStokMin.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlInfoStokMin_Paint);
             // 
             // lblInfoStokMin
             // 
@@ -1078,6 +1100,7 @@
             this.lblInfoStokMin.TabIndex = 0;
             this.lblInfoStokMin.Text = "Stok Minimum 5. stok masih aman";
             this.lblInfoStokMin.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblInfoStokMin.Click += new System.EventHandler(this.lblInfoStokMin_Click);
             // 
             // lblDetailCatatan
             // 
@@ -1091,6 +1114,7 @@
             this.lblDetailCatatan.TabIndex = 16;
             this.lblDetailCatatan.Text = "Otomatis dari penjualan";
             this.lblDetailCatatan.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.lblDetailCatatan.Click += new System.EventHandler(this.lblDetailCatatan_Click);
             // 
             // lblJudulCatatan
             // 
@@ -1102,6 +1126,7 @@
             this.lblJudulCatatan.Size = new System.Drawing.Size(52, 24);
             this.lblJudulCatatan.TabIndex = 15;
             this.lblJudulCatatan.Text = "Catatan";
+            this.lblJudulCatatan.Click += new System.EventHandler(this.lblJudulCatatan_Click);
             // 
             // lblNilaiReferensi
             // 
@@ -1114,6 +1139,7 @@
             this.lblNilaiReferensi.TabIndex = 14;
             this.lblNilaiReferensi.Text = "TRX-045";
             this.lblNilaiReferensi.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.lblNilaiReferensi.Click += new System.EventHandler(this.lblNilaiReferensi_Click);
             // 
             // lblJudulReferensi
             // 
@@ -1125,6 +1151,7 @@
             this.lblJudulReferensi.Size = new System.Drawing.Size(56, 24);
             this.lblJudulReferensi.TabIndex = 13;
             this.lblJudulReferensi.Text = "Referensi";
+            this.lblJudulReferensi.Click += new System.EventHandler(this.lblJudulReferensi_Click);
             // 
             // lblNilaiStokSesudah
             // 
@@ -1137,6 +1164,7 @@
             this.lblNilaiStokSesudah.TabIndex = 12;
             this.lblNilaiStokSesudah.Text = "38";
             this.lblNilaiStokSesudah.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.lblNilaiStokSesudah.Click += new System.EventHandler(this.lblNilaiStokSesudah_Click);
             // 
             // lblJudulStokSesudah
             // 
@@ -1148,6 +1176,7 @@
             this.lblJudulStokSesudah.Size = new System.Drawing.Size(83, 24);
             this.lblJudulStokSesudah.TabIndex = 11;
             this.lblJudulStokSesudah.Text = "Stok Sesudah";
+            this.lblJudulStokSesudah.Click += new System.EventHandler(this.lblJudulStokSesudah_Click);
             // 
             // lblNilaiPerubahan
             // 
@@ -1160,6 +1189,7 @@
             this.lblNilaiPerubahan.TabIndex = 10;
             this.lblNilaiPerubahan.Text = "-2";
             this.lblNilaiPerubahan.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.lblNilaiPerubahan.Click += new System.EventHandler(this.lblNilaiPerubahan_Click);
             // 
             // lblJudulPerubahan
             // 
@@ -1171,6 +1201,7 @@
             this.lblJudulPerubahan.Size = new System.Drawing.Size(69, 24);
             this.lblJudulPerubahan.TabIndex = 9;
             this.lblJudulPerubahan.Text = "Perubahan";
+            this.lblJudulPerubahan.Click += new System.EventHandler(this.lblJudulPerubahan_Click);
             // 
             // lblNilaiStokSebelum
             // 
@@ -1183,6 +1214,7 @@
             this.lblNilaiStokSebelum.TabIndex = 8;
             this.lblNilaiStokSebelum.Text = "40";
             this.lblNilaiStokSebelum.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.lblNilaiStokSebelum.Click += new System.EventHandler(this.lblNilaiStokSebelum_Click);
             // 
             // lblJudulStokSebelum
             // 
@@ -1194,6 +1226,7 @@
             this.lblJudulStokSebelum.Size = new System.Drawing.Size(82, 24);
             this.lblJudulStokSebelum.TabIndex = 7;
             this.lblJudulStokSebelum.Text = "stok Sebelum";
+            this.lblJudulStokSebelum.Click += new System.EventHandler(this.lblJudulStokSebelum_Click);
             // 
             // btnJenisMutasiDetail
             // 
@@ -1213,6 +1246,7 @@
             this.btnJenisMutasiDetail.TabIndex = 6;
             this.btnJenisMutasiDetail.TabStop = false;
             this.btnJenisMutasiDetail.Text = "Keluar";
+            this.btnJenisMutasiDetail.Click += new System.EventHandler(this.btnJenisMutasiDetail_Click);
             // 
             // lblJudulJenisDetail
             // 
@@ -1224,6 +1258,7 @@
             this.lblJudulJenisDetail.Size = new System.Drawing.Size(33, 24);
             this.lblJudulJenisDetail.TabIndex = 5;
             this.lblJudulJenisDetail.Text = "Jenis";
+            this.lblJudulJenisDetail.Click += new System.EventHandler(this.lblJudulJenisDetail_Click);
             // 
             // pnlDetailProduk
             // 
@@ -1238,6 +1273,7 @@
             this.pnlDetailProduk.Name = "pnlDetailProduk";
             this.pnlDetailProduk.Size = new System.Drawing.Size(262, 56);
             this.pnlDetailProduk.TabIndex = 4;
+            this.pnlDetailProduk.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlDetailProduk_Paint);
             // 
             // lblDetailKategori
             // 
@@ -1249,6 +1285,7 @@
             this.lblDetailKategori.Size = new System.Drawing.Size(63, 21);
             this.lblDetailKategori.TabIndex = 2;
             this.lblDetailKategori.Text = "Coffe . Cup";
+            this.lblDetailKategori.Click += new System.EventHandler(this.lblDetailKategori_Click);
             // 
             // lblNamaProdukDetail
             // 
@@ -1260,6 +1297,7 @@
             this.lblNamaProdukDetail.Size = new System.Drawing.Size(76, 25);
             this.lblNamaProdukDetail.TabIndex = 1;
             this.lblNamaProdukDetail.Text = "Caffe Latte";
+            this.lblNamaProdukDetail.Click += new System.EventHandler(this.lblNamaProdukDetail_Click);
             // 
             // picDetailProduk
             // 
@@ -1274,6 +1312,7 @@
             this.picDetailProduk.TabIndex = 0;
             this.picDetailProduk.TabStop = false;
             this.picDetailProduk.UseTransparentBackground = true;
+            this.picDetailProduk.Click += new System.EventHandler(this.picDetailProduk_Click);
             // 
             // lblDetailPetugas
             // 
@@ -1285,6 +1324,7 @@
             this.lblDetailPetugas.Size = new System.Drawing.Size(136, 24);
             this.lblDetailPetugas.TabIndex = 3;
             this.lblDetailPetugas.Text = "Petugas : Habib (Kasir)";
+            this.lblDetailPetugas.Click += new System.EventHandler(this.lblDetailPetugas_Click);
             // 
             // lblDetailWaktu
             // 
@@ -1296,6 +1336,7 @@
             this.lblDetailWaktu.Size = new System.Drawing.Size(165, 24);
             this.lblDetailWaktu.TabIndex = 2;
             this.lblDetailWaktu.Text = "Waktu : 12 June, 2026, 10:24,";
+            this.lblDetailWaktu.Click += new System.EventHandler(this.lblDetailWaktu_Click);
             // 
             // btnKodeMutasiDetail
             // 
@@ -1315,6 +1356,7 @@
             this.btnKodeMutasiDetail.TabIndex = 1;
             this.btnKodeMutasiDetail.TabStop = false;
             this.btnKodeMutasiDetail.Text = "MVT-0112";
+            this.btnKodeMutasiDetail.Click += new System.EventHandler(this.btnKodeMutasiDetail_Click);
             // 
             // lblDetailTitle
             // 
@@ -1326,12 +1368,12 @@
             this.lblDetailTitle.Size = new System.Drawing.Size(134, 28);
             this.lblDetailTitle.TabIndex = 0;
             this.lblDetailTitle.Text = "Detail Perubahan ";
+            this.lblDetailTitle.Click += new System.EventHandler(this.lblDetailTitle_Click);
             // 
             // FormRiwayatStok
             // 
             this.AccessibleRole = System.Windows.Forms.AccessibleRole.Window;
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(247)))), ((int)(((byte)(248)))));
             this.ClientSize = new System.Drawing.Size(1366, 768);
             this.Controls.Add(this.pnlDetailPerubahan);
@@ -1344,7 +1386,6 @@
             this.Controls.Add(this.btnCatatBarangKeluar);
             this.Controls.Add(this.lblPageSubtitle);
             this.Controls.Add(this.lblPageTitle);
-            this.Controls.Add(this.picNotif);
             this.Controls.Add(this.lblTanggal);
             this.Controls.Add(this.txtSearch);
             this.Controls.Add(this.btnClose);
@@ -1358,7 +1399,6 @@
             this.Text = "Riwayat Stok Produk";
             this.pnlSidebar.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.picLogo)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.picNotif)).EndInit();
             this.pnlKartuTotalMasuk.ResumeLayout(false);
             this.pnlKartuTotalMasuk.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picKartuTotalMasuk)).EndInit();
@@ -1397,7 +1437,6 @@
         private Guna.UI2.WinForms.Guna2Button btnClose;
         private Guna.UI2.WinForms.Guna2TextBox txtSearch;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblTanggal;
-        private Guna.UI2.WinForms.Guna2PictureBox picNotif;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblPageTitle;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblPageSubtitle;
         private Guna.UI2.WinForms.Guna2Button btnCatatBarangKeluar;

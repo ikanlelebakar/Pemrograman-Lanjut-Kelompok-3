@@ -39,6 +39,7 @@ namespace ProjekPL_Gabungan
         public FormRiwayatStok()
         {
             InitializeComponent();
+            UiHelper.NormalizeFixedLayout(this);
 
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.None;
@@ -73,7 +74,7 @@ namespace ProjekPL_Gabungan
         private Font BuatFont(float size, FontStyle style = FontStyle.Regular)
         {
             string family = FontFamily.Families.Any(f => f.Name == "Poppins") ? "Poppins" : "Segoe UI";
-            return new Font(family, size, style);
+            return UiHelper.CreateFixedFont(family, size, style);
         }
 
         private void FormRiwayatStok_Load(object sender, EventArgs e)
@@ -357,19 +358,21 @@ namespace ProjekPL_Gabungan
             }
 
             lblInfoRiwayat.Text = string.Format("Menampilkan {0} dari {1} catatan", dataHalaman.Count, _daftarRiwayat.Count);
-            PerbaruiTombolHalaman();
+            PerbaruiTombolHalaman(totalHal);
         }
 
-        private void PerbaruiTombolHalaman()
+        private void PerbaruiTombolHalaman(int totalHal)
         {
-            for (int i = 0; i < _tombolHalaman.Length; i++)
-            {
-                Guna2Button btn = _tombolHalaman[i];
-                bool aktif = (i + 1) == _halamanAktif;
-                btn.FillColor = aktif ? WarnaUtama : Color.White;
-                btn.BorderColor = aktif ? WarnaUtama : WarnaBorder;
-                btn.ForeColor = aktif ? Color.White : WarnaTeksAbu;
-            }
+            UiHelper.UpdatePagination(
+                btnHalamanSebelumnya,
+                btnHalamanSelanjutnya,
+                _tombolHalaman,
+                _halamanAktif,
+                totalHal,
+                WarnaUtama,
+                WarnaBorder,
+                WarnaTeksAbu,
+                3);
         }
 
         private void UpdateKartuStatistik()
@@ -514,7 +517,7 @@ namespace ProjekPL_Gabungan
                     e.Graphics.FillPath(bg, path);
                 }
 
-                using (Font fEmoji = new Font("Segoe UI Emoji", 9F, FontStyle.Regular))
+                using (Font fEmoji = UiHelper.CreateFixedFont("Segoe UI Emoji", 9F, FontStyle.Regular))
                 {
                     TextRenderer.DrawText(e.Graphics, "☕", fEmoji,
                         iconRect, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
@@ -774,6 +777,331 @@ namespace ProjekPL_Gabungan
             frm.Location = this.Location;
             frm.Size = this.Size;
             FormLogin.Buka(this, frm);
+        }
+
+        private void dgvRiwayatStok_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void pnlSidebar_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void btnLogout_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnTambahProduk_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnDashboard_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void picLogo_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtSearch_TextChanged_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblTanggal_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblPageTitle_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblPageSubtitle_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnCatatBarangMasuk_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pnlKartuTotalMasuk_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void picKartuTotalMasuk_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblNilaiTotalMasuk_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblJudulTotalMasuk_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pnlKartuTotalKeluar_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void picKartuTotalKeluar_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblNilaiTotalKeluar_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblJudulTotalKeluar_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pnlKartuPerubahanHariIni_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void picKartuPerubahanHariIni_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblNilaiPerubahanHariIni_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblJudulPerubahanHariIni_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pnlKartuStokMenipis_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void picKartuStokMenipis_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblNilaiStokMenipis_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblJudulStokMenipis_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pnlDataRiwayat_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void btnHalamanSelanjutnya_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnHalaman3_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnHalaman2_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnHalaman1_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnHalamanSebelumnya_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblInfoRiwayat_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnAddKasir_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnFilterPeriode_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnFilterPenyesuaian_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnFilterBaru_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnFilterBarangKeluar_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnFilterMasuk_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnFilterSemua_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pnlDetailPerubahan_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void btnBatalkanPerubahan_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pnlInfoStokMin_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void lblInfoStokMin_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblDetailCatatan_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblJudulCatatan_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblNilaiReferensi_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblJudulReferensi_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblNilaiStokSesudah_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblJudulStokSesudah_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblNilaiPerubahan_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblJudulPerubahan_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblNilaiStokSebelum_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblJudulStokSebelum_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnJenisMutasiDetail_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblJudulJenisDetail_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pnlDetailProduk_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void lblDetailKategori_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblNamaProdukDetail_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void picDetailProduk_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblDetailPetugas_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblDetailWaktu_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnKodeMutasiDetail_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblDetailTitle_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
