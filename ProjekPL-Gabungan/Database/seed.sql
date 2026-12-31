@@ -4,7 +4,7 @@ BEGIN TRANSACTION;
 
 INSERT INTO users (id_user, nama_lengkap, username, password, role, status, image, date_register) VALUES
 (1, 'Budi Santoso', 'admin', 'admin123', 'Admin', 'Aktif', NULL, '2026-12-01 08:00:00'),
-(2, 'Siti Rahmawati', 'kasir', 'kasir123', 'Cashier', 'Aktif', NULL, '2026-12-01 08:15:00');
+(2, 'Siti Rahmawati', 'siti', 'siti123', 'Cashier', 'Aktif', NULL, '2026-12-01 08:15:00');
 
 INSERT INTO kategori_menu (id_kategori, nama_kategori, keterangan) VALUES
 (1, 'Coffee', 'Minuman kopi klasik dan espresso-based'),
@@ -14,12 +14,12 @@ INSERT INTO kategori_menu (id_kategori, nama_kategori, keterangan) VALUES
 (5, 'Snack', 'Camilan ringan pendamping minuman');
 
 INSERT INTO menu (id_menu, kode_menu, id_kategori, nama_menu, deskripsi, harga, stok, status, gambar) VALUES
-(1, 'PRD-001', 1, 'Americano', 'Espresso dengan tambahan air mineral', 22000.0, 25, 'Tersedia', NULL),
-(2, 'PRD-002', 2, 'Matcha Green Tea', 'Teh hijau Jepang dengan aroma autentik', 25000.0, 15, 'Tersedia', NULL),
-(3, 'PRD-003', 3, 'Caramel Latte', 'Espresso, susu segar, dan sirup karamel', 28000.0, 8, 'Menipis', NULL),
-(4, 'PRD-004', 4, 'Tiramisu Cake', 'Kue tiramisu lembut dengan taburan kakao', 35000.0, 5, 'Menipis', NULL),
-(5, 'PRD-005', 5, 'French Fries', 'Kentang goreng renyah disajikan hangat', 18000.0, 0, 'Habis', NULL),
-(6, 'PRD-006', 1, 'Cappuccino', 'Espresso dengan steamed milk dan foam tebal', 26000.0, 20, 'Tersedia', NULL);
+(1, 'PRD-001', 1, 'Americano', 'Espresso dengan tambahan air mineral', 22000.0, 25, 'Tersedia', 'Assets/Products/americano.jpg'),
+(2, 'PRD-002', 2, 'Matcha Green Tea', 'Teh hijau Jepang dengan aroma autentik', 25000.0, 15, 'Tersedia', 'Assets/Products/matcha_green_tea.jpg'),
+(3, 'PRD-003', 3, 'Caramel Latte', 'Espresso, susu segar, dan sirup karamel', 28000.0, 8, 'Menipis', 'Assets/Products/caramel_latte.jpg'),
+(4, 'PRD-004', 4, 'Tiramisu Cake', 'Kue tiramisu lembut dengan taburan kakao', 35000.0, 5, 'Menipis', 'Assets/Products/tiramisu_cake.jpg'),
+(5, 'PRD-005', 5, 'French Fries', 'Kentang goreng renyah disajikan hangat', 18000.0, 0, 'Habis', 'Assets/Products/french_fries.jpg'),
+(6, 'PRD-006', 1, 'Cappuccino', 'Espresso dengan steamed milk dan foam tebal', 26000.0, 20, 'Tersedia', 'Assets/Products/cappuccino.jpg');
 
 INSERT INTO transaksi (
     id_transaksi, no_faktur, tanggal_transaksi, id_user, nama_pelanggan,

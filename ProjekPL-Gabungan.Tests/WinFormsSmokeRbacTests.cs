@@ -98,7 +98,7 @@ namespace ProjekPL_Gabungan.Tests
                     };
 
                     // 1. Uji sebagai Cashier
-                    ServiceResult<User> loginKasir = auth.Login("kasir", "kasir123");
+                    ServiceResult<User> loginKasir = auth.Login("siti", "siti123");
                     AssertEx.IsTrue(loginKasir.Sukses, "Login kasir harus sukses");
 
                     using (FormDashboard dashKasir = new FormDashboard())
@@ -174,7 +174,7 @@ namespace ProjekPL_Gabungan.Tests
                 () =>
                 {
                     TestDatabaseFixture.Reset();
-                    ServiceResult<User> login = new AuthService().Login("kasir", "kasir123");
+                    ServiceResult<User> login = new AuthService().Login("siti", "siti123");
                     AssertEx.IsTrue(login.Sukses, "Login kasir harus sukses");
 
                     using (FormKasir kasir = new FormKasir())
@@ -263,6 +263,70 @@ namespace ProjekPL_Gabungan.Tests
                             "btnKurangQty({0}x{1}) & btnTambahQty({2}x{3}) OK; qty 1->2 ({4})->1->0 (hapus) & ringkasan sinkron",
                             btnKurang.Width, btnKurang.Height, btnTambah.Width, btnTambah.Height, lblTotal.Text == "Rp 0" ? UiHelper.FormatRupiah(ringkasan2.TotalHarga) : lblTotal.Text);
                     }
+                });
+
+            runner.Run(
+                "UI-05", "Layer 3: Headless WinForms", "Konsistensi DPI (AutoScaleMode.None & Fixed Pixel Fonts)",
+                "Cek semua 11 Form memakai AutoScaleMode.None, ukuran konsisten, dan font UI memakai GraphicsUnit.Pixel agar tidak kepotong/fullscreen pada scaling 125%-150%",
+                "Semua 11 Form AutoScaleMode.None, ukuran konsisten, dan tidak ada font GraphicsUnit.Point pada kontrol UI",
+                () =>
+                {
+                    TestDatabaseFixture.Reset();
+                    new AuthService().Login("admin", "admin123");
+
+                    Func<Form>[] factories =
+                    {
+                        () => new FormLogin(),
+                        () => new FormDashboard(),
+                        () => new FormKasir(),
+                        () => new FormRiwayat(),
+                        () => new FormTambahProduk(),
+                        () => new FormTambahKasir(),
+                        () => new FormRiwayatStok(),
+                        () => new FormCatatBarangKeluar(),
+                        () => new ModalBayar(new List<CartItem>(), "Umum", new RingkasanKeranjang()),
+                        () => new ModalBarangMasuk(),
+                        () => new ModalTransaksiBerhasil()
+                    };
+
+                    int totalCheckedControls = 0;
+                    foreach (Func<Form> factory in factories)
+                    {
+                        using (Form frm = factory())
+                        {
+                            InvokeOnLoad(frm);
+                            AssertEx.AreEqual(AutoScaleMode.None, frm.AutoScaleMode,
+                                frm.GetType().Name + " harus AutoScaleMode.None");
+
+                            Queue<Control> q = new Queue<Control>();
+                            q.Enqueue(frm);
+                            while (q.Count > 0)
+                            {
+                                Control c = q.Dequeue();
+                                totalCheckedControls++;
+                                if (c.Font != null)
+                                {
+                                    AssertEx.AreEqual(System.Drawing.GraphicsUnit.Pixel, c.Font.Unit,
+                                        frm.GetType().Name + "." + c.Name + " Font.Unit harus Pixel agar tidak meluap saat DPI > 100%");
+                                }
+
+                                DataGridView dgv = c as DataGridView;
+                                if (dgv != null)
+                                {
+                                    if (dgv.ColumnHeadersDefaultCellStyle.Font != null)
+                                        AssertEx.AreEqual(System.Drawing.GraphicsUnit.Pixel, dgv.ColumnHeadersDefaultCellStyle.Font.Unit,
+                                            frm.GetType().Name + "." + dgv.Name + " Header Font.Unit harus Pixel");
+                                    if (dgv.RowsDefaultCellStyle.Font != null)
+                                        AssertEx.AreEqual(System.Drawing.GraphicsUnit.Pixel, dgv.RowsDefaultCellStyle.Font.Unit,
+                                            frm.GetType().Name + "." + dgv.Name + " Rows Font.Unit harus Pixel");
+                                }
+
+                                foreach (Control child in c.Controls) q.Enqueue(child);
+                            }
+                        }
+                    }
+
+                    return "11/11 Form AutoScaleMode.None & " + totalCheckedControls + " kontrol pakai GraphicsUnit.Pixel";
                 });
         }
     }

@@ -14,7 +14,7 @@ namespace ProjekPL_Gabungan.Tests
         {
             runner.Run(
                 "AUTH-01", "Layer 2: Backend Services", "AuthService (Login Valid)",
-                "Login admin/admin123 dan kasir/kasir123 mengisi UserSession sesuai id_user, nama_lengkap, role",
+                "Login admin/admin123 dan siti/siti123 mengisi UserSession sesuai id_user, nama_lengkap, role",
                 "Kedua login sukses dan UserSession akurat",
                 () =>
                 {
@@ -31,7 +31,7 @@ namespace ProjekPL_Gabungan.Tests
                     auth.Logout();
                     AssertEx.IsFalse(UserSession.IsLoggedIn, "Session harus kosong setelah Logout");
 
-                    ServiceResult<User> resKasir = auth.Login("kasir", "kasir123");
+                    ServiceResult<User> resKasir = auth.Login("siti", "siti123");
                     AssertEx.IsTrue(resKasir.Sukses, "Login kasir harus sukses");
                     AssertEx.AreEqual(2, UserSession.CurrentUserId.Value, "Kasir IdUser");
                     AssertEx.AreEqual("Siti Rahmawati", UserSession.CurrentNamaLengkap, "Kasir NamaLengkap");
@@ -244,7 +244,7 @@ namespace ProjekPL_Gabungan.Tests
                 () =>
                 {
                     TestDatabaseFixture.Reset();
-                    new AuthService().Login("kasir", "kasir123");
+                    new AuthService().Login("siti", "siti123");
 
                     KasirService kasirSvc = new KasirService();
                     MenuRepository menuRepo = new MenuRepository();
@@ -288,7 +288,7 @@ namespace ProjekPL_Gabungan.Tests
                 () =>
                 {
                     TestDatabaseFixture.Reset();
-                    new AuthService().Login("kasir", "kasir123");
+                    new AuthService().Login("siti", "siti123");
                     KasirService kasirSvc = new KasirService();
 
                     List<CartItem> cart = new List<CartItem>
@@ -318,7 +318,7 @@ namespace ProjekPL_Gabungan.Tests
                 () =>
                 {
                     TestDatabaseFixture.Reset();
-                    new AuthService().Login("kasir", "kasir123");
+                    new AuthService().Login("siti", "siti123");
                     KasirService kasirSvc = new KasirService();
                     MenuRepository menuRepo = new MenuRepository();
 
@@ -353,7 +353,7 @@ namespace ProjekPL_Gabungan.Tests
                 () =>
                 {
                     TestDatabaseFixture.Reset();
-                    new AuthService().Login("kasir", "kasir123");
+                    new AuthService().Login("siti", "siti123");
                     KasirService kasirSvc = new KasirService();
                     MenuRepository menuRepo = new MenuRepository();
                     StokService stokSvc = new StokService();
@@ -398,7 +398,7 @@ namespace ProjekPL_Gabungan.Tests
                 () =>
                 {
                     TestDatabaseFixture.Reset();
-                    new AuthService().Login("kasir", "kasir123");
+                    new AuthService().Login("siti", "siti123");
                     KasirService kasirSvc = new KasirService();
                     DashboardService dashSvc = new DashboardService();
 
