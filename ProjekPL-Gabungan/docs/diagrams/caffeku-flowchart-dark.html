@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alur Aplikasi Caffeku · Flowchart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #2d3142;
+      --color-ink:     #f5f5f5;
+      --color-muted:   #bfc0c0;
+      --color-accent:  #f08a59;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1120px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · ProjekPL-Gabungan</p>
+    <h1>Alur Navigasi &amp; Transaksi Aplikasi Caffeku</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 696" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="caffeku-flowchart-dark-title caffeku-flowchart-dark-desc">
+        <title id="caffeku-flowchart-dark-title">Alur Navigasi dan Transaksi Aplikasi Caffeku</title>
+        <desc id="caffeku-flowchart-dark-desc">Diagram alir aplikasi Caffeku mulai dari autentikasi FormLogin, percabangan peran Cashier menuju POS Kasir dan ModalBayar serta Riwayat, hingga peran Admin menuju Dashboard dan pengelolaan produk serta stok.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bfc0c0"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f08a59"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#739fdf"/></marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="100%" height="100%" fill="#2d3142"/>
+
+        <!-- Arrows (drawn before nodes) -->
+        <!-- Start -> Login valid? -->
+        <line x1="460" y1="84" x2="460" y2="116" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Login valid? TIDAK -> loop back to FormLogin -->
+        <path d="M 556,160 H 612 Q 620,160 620,152 V 68 Q 620,60 612,60 H 552" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Login valid? YA -> Role akun? -->
+        <line x1="460" y1="204" x2="460" y2="244" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Role akun? ADMIN -> Dashboard Admin -->
+        <line x1="556" y1="288" x2="680" y2="288" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Role akun? CASHIER (coral happy path) -> POS Kasir -->
+        <line x1="460" y1="332" x2="460" y2="380" stroke="#f08a59" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- Dashboard Admin -> Produk, Stok & Kasir -->
+        <line x1="792" y1="316" x2="792" y2="380" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- POS Kasir -> Riwayat Transaksi -->
+        <line x1="364" y1="408" x2="248" y2="408" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- POS Kasir -> ModalBayar & Simpan (coral happy path) -->
+        <line x1="460" y1="436" x2="460" y2="480" stroke="#f08a59" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- ModalBayar & Simpan -> Logout / Keluar -->
+        <line x1="460" y1="536" x2="460" y2="568" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Riwayat Transaksi -> Logout / Keluar (dashed return/exit) -->
+        <path d="M 152,436 V 584 Q 152,592 160,592 H 368" fill="none" stroke="#bfc0c0" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <!-- Produk, Stok & Kasir -> Logout / Keluar (dashed return/exit) -->
+        <path d="M 792,436 V 584 Q 792,592 784,592 H 552" fill="none" stroke="#bfc0c0" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+        <!-- Arrow Labels (masked, 6-10px gap from stroke) -->
+        <rect x="628" y="104" width="44" height="12" rx="2" fill="#2d3142"/>
+        <text x="650" y="113" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">TIDAK</text>
+
+        <rect x="468" y="218" width="24" height="12" rx="2" fill="#2d3142"/>
+        <text x="480" y="227" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">YA</text>
+
+        <rect x="594" y="268" width="48" height="12" rx="2" fill="#2d3142"/>
+        <text x="618" y="277" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ADMIN</text>
+
+        <rect x="468" y="350" width="52" height="12" rx="2" fill="#2d3142"/>
+        <text x="494" y="359" fill="#f08a59" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CASHIER</text>
+
+        <rect x="800" y="342" width="48" height="12" rx="2" fill="#2d3142"/>
+        <text x="824" y="351" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">KELOLA</text>
+
+        <rect x="278" y="388" width="56" height="12" rx="2" fill="#2d3142"/>
+        <text x="306" y="397" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">RIWAYAT</text>
+
+        <rect x="468" y="452" width="44" height="12" rx="2" fill="#2d3142"/>
+        <text x="490" y="461" fill="#f08a59" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BAYAR</text>
+
+        <!-- Node 1: Start Oval -->
+        <rect x="368" y="36" width="184" height="48" rx="20" fill="#2d3142"/>
+        <rect x="368" y="36" width="184" height="48" rx="20" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.30)" stroke-width="1"/>
+        <text x="460" y="58" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Mulai · FormLogin</text>
+        <text x="460" y="72" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">username + password</text>
+
+        <!-- Node 2: Diamond 1 (Login valid?) -->
+        <polygon points="460,116 556,160 460,204 364,160" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="460" y="158" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Login valid</text>
+        <text x="460" y="172" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">&amp; aktif?</text>
+
+        <!-- Node 3: Diamond 2 (Role akun?) -->
+        <polygon points="460,244 556,288 460,332 364,288" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="460" y="286" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Role akun</text>
+        <text x="460" y="300" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">UserSession?</text>
+
+        <!-- Node 4: Dashboard Admin -->
+        <rect x="680" y="260" width="224" height="56" rx="6" fill="#2d3142"/>
+        <rect x="680" y="260" width="224" height="56" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="792" y="286" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Dashboard Admin</text>
+        <text x="792" y="302" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FormDashboard · KPI &amp; stok</text>
+
+        <!-- Node 5: Produk, Stok & Kasir -->
+        <rect x="680" y="380" width="224" height="56" rx="6" fill="#2d3142"/>
+        <rect x="680" y="380" width="224" height="56" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="792" y="406" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Produk, Stok &amp; Kasir</text>
+        <text x="792" y="422" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TambahProduk · Stok · User</text>
+
+        <!-- Node 6: POS Kasir -->
+        <rect x="364" y="380" width="192" height="56" rx="6" fill="#2d3142"/>
+        <rect x="364" y="380" width="192" height="56" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="460" y="406" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">POS Kasir</text>
+        <text x="460" y="422" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FormKasir · pilih menu</text>
+
+        <!-- Node 7: Riwayat Transaksi -->
+        <rect x="56" y="380" width="192" height="56" rx="6" fill="#2d3142"/>
+        <rect x="56" y="380" width="192" height="56" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="152" y="406" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Riwayat Transaksi</text>
+        <text x="152" y="422" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FormRiwayat · daftar faktur</text>
+
+        <!-- Node 8: ModalBayar & Simpan (Coral Focal) -->
+        <rect x="364" y="480" width="192" height="56" rx="6" fill="#2d3142"/>
+        <rect x="364" y="480" width="192" height="56" rx="6" fill="rgba(240,138,89,0.10)" stroke="#f08a59" stroke-width="1.2"/>
+        <text x="460" y="506" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">ModalBayar &amp; Simpan</text>
+        <text x="460" y="522" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Tunai · QRIS · Debit + stok</text>
+
+        <!-- Node 9: End Oval -->
+        <rect x="368" y="568" width="184" height="48" rx="20" fill="#2d3142"/>
+        <rect x="368" y="568" width="184" height="48" rx="20" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.30)" stroke-width="1"/>
+        <text x="460" y="590" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Logout / Keluar</text>
+        <text x="460" y="604" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">clear UserSession</text>
+
+        <!-- Legend -->
+        <line x1="40" y1="636" x2="920" y2="636" stroke="rgba(245,245,245,0.10)" stroke-width="0.8"/>
+        <text x="40" y="652" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND · SHAPE CARRIES TYPE</text>
+
+        <rect x="40" y="668" width="24" height="12" rx="6" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.30)" stroke-width="1"/>
+        <text x="72" y="677" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Mulai / selesai (oval)</text>
+
+        <rect x="224" y="668" width="24" height="12" rx="2" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="256" y="677" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Halaman / aksi</text>
+
+        <polygon points="384,674 396,668 408,674 396,680" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="420" y="677" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Keputusan</text>
+
+        <line x1="516" y1="674" x2="544" y2="674" stroke="#f08a59" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="552" y="677" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Jalur utama POS</text>
+
+        <line x1="684" y1="674" x2="712" y2="674" stroke="#bfc0c0" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="720" y="677" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Keluar / logout</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

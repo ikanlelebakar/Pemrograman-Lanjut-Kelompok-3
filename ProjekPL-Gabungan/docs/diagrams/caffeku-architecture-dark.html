@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arsitektur Sistem Caffeku · Diagram Design</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #2d3142;
+      --color-ink:     #f5f5f5;
+      --color-muted:   #bfc0c0;
+      --color-accent:  #f08a59;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 1040px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · ProjekPL-Gabungan</p>
+    <h1>Arsitektur Sistem Aplikasi POS Caffeku</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1040 536" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="caffeku-architecture-dark-title caffeku-architecture-dark-desc">
+        <title id="caffeku-architecture-dark-title">Arsitektur Sistem Aplikasi POS Caffeku</title>
+        <desc id="caffeku-architecture-dark-desc">Arsitektur tiga lapis aplikasi desktop WinForms Caffeku dari antarmuka pengguna menuju layanan bisnis, repositori data, dan basis data lokal SQLite caffeku.db.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bfc0c0"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f08a59"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#739fdf"/></marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="100%" height="100%" fill="#2d3142"/>
+
+        <!-- Zones (drawn before arrows and nodes) -->
+        <!-- Zone 1: UI Layer -->
+        <rect x="36" y="36" width="264" height="404" rx="8" fill="rgba(245,245,245,0.02)" stroke="rgba(245,245,245,0.10)" stroke-width="0.8"/>
+        <rect x="96" y="40" width="144" height="12" rx="2" fill="#2d3142"/>
+        <text x="168" y="49" fill="#949eb2" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">UI LAYER · WINFORMS</text>
+
+        <!-- Zone 2: Service Layer -->
+        <rect x="376" y="36" width="256" height="404" rx="8" fill="rgba(245,245,245,0.02)" stroke="rgba(245,245,245,0.10)" stroke-width="0.8"/>
+        <rect x="432" y="40" width="144" height="12" rx="2" fill="#2d3142"/>
+        <text x="504" y="49" fill="#949eb2" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">SERVICE LAYER · LOGIC</text>
+
+        <!-- Zone 3: Data Layer -->
+        <rect x="708" y="36" width="296" height="404" rx="8" fill="rgba(245,245,245,0.02)" stroke="rgba(245,245,245,0.10)" stroke-width="0.8"/>
+        <rect x="784" y="40" width="144" height="12" rx="2" fill="#2d3142"/>
+        <text x="856" y="49" fill="#949eb2" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">DATA LAYER · SQLITE</text>
+
+        <!-- Arrows (drawn before nodes) -->
+        <!-- UI 1 -> Service 1 -->
+        <line x1="280" y1="112" x2="396" y2="112" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- UI 2 (focal) -> Service 2 -->
+        <line x1="280" y1="236" x2="396" y2="236" stroke="#f08a59" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- UI 3 -> Service 3 -->
+        <line x1="280" y1="360" x2="396" y2="360" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Service 1 -> Repositories (port 1: y=148) -->
+        <path d="M 612,112 H 652 Q 660,112 660,120 V 140 Q 660,148 668,148 H 728" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Service 2 -> Repositories (port 2: y=172, focal path) -->
+        <path d="M 612,236 H 668 Q 676,236 676,228 V 180 Q 676,172 684,172 H 728" fill="none" stroke="#f08a59" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- Service 3 -> Repositories (port 3: y=196) -->
+        <path d="M 612,360 H 684 Q 692,360 692,352 V 204 Q 692,196 700,196 H 728" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Repositories -> caffeku.db -->
+        <line x1="856" y1="220" x2="856" y2="284" stroke="#f08a59" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+
+        <!-- Arrow labels (masked, 6-10px gap from stroke) -->
+        <rect x="304" y="92" width="68" height="12" rx="2" fill="#2d3142"/>
+        <text x="338" y="101" fill="#949eb2" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">AUTH / READ</text>
+
+        <rect x="308" y="216" width="60" height="12" rx="2" fill="#2d3142"/>
+        <text x="338" y="225" fill="#f08a59" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CHECKOUT</text>
+
+        <rect x="304" y="340" width="68" height="12" rx="2" fill="#2d3142"/>
+        <text x="338" y="349" fill="#949eb2" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CRUD / STOK</text>
+
+        <rect x="868" y="246" width="64" height="12" rx="2" fill="#2d3142"/>
+        <text x="900" y="255" fill="#f08a59" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SQL / ACID</text>
+
+        <!-- Nodes: UI Layer -->
+        <!-- Node 1: Auth & Dashboard UI -->
+        <rect x="56" y="72" width="224" height="80" rx="6" fill="#2d3142"/>
+        <rect x="56" y="72" width="224" height="80" rx="6" fill="rgba(191,192,192,0.10)" stroke="#949eb2" stroke-width="1"/>
+        <rect x="64" y="78" width="28" height="12" rx="2" fill="none" stroke="rgba(148,158,178,0.50)" stroke-width="0.8"/>
+        <text x="78" y="87" fill="#bfc0c0" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+        <text x="168" y="114" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Auth &amp; Dashboard</text>
+        <text x="168" y="132" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FormLogin · FormDashboard</text>
+
+        <!-- Node 2: POS Kasir UI (Focal 1) -->
+        <rect x="56" y="196" width="224" height="80" rx="6" fill="#2d3142"/>
+        <rect x="56" y="196" width="224" height="80" rx="6" fill="rgba(240,138,89,0.10)" stroke="#f08a59" stroke-width="1.2"/>
+        <rect x="64" y="202" width="32" height="12" rx="2" fill="none" stroke="rgba(240,138,89,0.55)" stroke-width="0.8"/>
+        <text x="80" y="211" fill="#f08a59" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">POS</text>
+        <text x="168" y="238" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Kasir &amp; Pembayaran</text>
+        <text x="168" y="256" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FormKasir · ModalBayar · Riwayat</text>
+
+        <!-- Node 3: Produk & Stok UI -->
+        <rect x="56" y="320" width="224" height="80" rx="6" fill="#2d3142"/>
+        <rect x="56" y="320" width="224" height="80" rx="6" fill="rgba(191,192,192,0.10)" stroke="#949eb2" stroke-width="1"/>
+        <rect x="64" y="326" width="28" height="12" rx="2" fill="none" stroke="rgba(148,158,178,0.50)" stroke-width="0.8"/>
+        <text x="78" y="335" fill="#bfc0c0" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+        <text x="168" y="362" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Produk, Stok &amp; User</text>
+        <text x="168" y="380" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Produk · Stok · TambahKasir</text>
+
+        <!-- Nodes: Service Layer -->
+        <!-- Node 4: Auth & Dashboard Services -->
+        <rect x="396" y="72" width="216" height="80" rx="6" fill="#2d3142"/>
+        <rect x="396" y="72" width="216" height="80" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="404" y="78" width="32" height="12" rx="2" fill="none" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="420" y="87" fill="#f5f5f5" opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+        <text x="504" y="114" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Auth &amp; Dashboard</text>
+        <text x="504" y="132" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Auth · Dashboard · UserSession</text>
+
+        <!-- Node 5: Kasir Service -->
+        <rect x="396" y="196" width="216" height="80" rx="6" fill="#2d3142"/>
+        <rect x="396" y="196" width="216" height="80" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="404" y="202" width="32" height="12" rx="2" fill="none" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="420" y="211" fill="#f5f5f5" opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+        <text x="504" y="238" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">KasirService</text>
+        <text x="504" y="256" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Cart · PPN · Checkout · Faktur</text>
+
+        <!-- Node 6: Produk & Stok Services -->
+        <rect x="396" y="320" width="216" height="80" rx="6" fill="#2d3142"/>
+        <rect x="396" y="320" width="216" height="80" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="404" y="326" width="32" height="12" rx="2" fill="none" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="420" y="335" fill="#f5f5f5" opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+        <text x="504" y="362" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Produk, Stok &amp; User</text>
+        <text x="504" y="380" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Produk · Stok · UserService</text>
+
+        <!-- Nodes: Data Layer -->
+        <!-- Node 7: Repositories -->
+        <rect x="728" y="124" width="256" height="96" rx="6" fill="#2d3142"/>
+        <rect x="728" y="124" width="256" height="96" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="736" y="130" width="36" height="12" rx="2" fill="none" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="754" y="139" fill="#f5f5f5" opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">REPO</text>
+        <text x="856" y="170" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Repositories &amp; Models</text>
+        <text x="856" y="188" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">User · Menu · Kategori · Stok · Tx</text>
+        <text x="856" y="204" fill="#949eb2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">DbConnection · Dtos</text>
+
+        <!-- Node 8: SQLite Database (Focal 2) -->
+        <rect x="728" y="284" width="256" height="88" rx="6" fill="#2d3142"/>
+        <rect x="728" y="284" width="256" height="88" rx="6" fill="rgba(240,138,89,0.10)" stroke="#f08a59" stroke-width="1.2"/>
+        <rect x="736" y="290" width="44" height="12" rx="2" fill="none" stroke="rgba(240,138,89,0.55)" stroke-width="0.8"/>
+        <text x="758" y="299" fill="#f08a59" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+        <text x="856" y="330" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">caffeku.db (SQLite)</text>
+        <text x="856" y="348" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">6 tables · FK ON · local file</text>
+
+        <!-- Legend -->
+        <line x1="36" y1="468" x2="1004" y2="468" stroke="rgba(245,245,245,0.10)" stroke-width="0.8"/>
+        <text x="36" y="484" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="36" y="500" width="20" height="12" rx="2" fill="rgba(191,192,192,0.10)" stroke="#949eb2" stroke-width="1"/>
+        <text x="64" y="510" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">WinForms UI</text>
+
+        <rect x="184" y="500" width="20" height="12" rx="2" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="212" y="510" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Service / Repository</text>
+
+        <rect x="368" y="500" width="20" height="12" rx="2" fill="rgba(240,138,89,0.10)" stroke="#f08a59" stroke-width="1.2"/>
+        <text x="396" y="510" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Focal (POS &amp; SQLite)</text>
+
+        <line x1="560" y1="506" x2="584" y2="506" stroke="#f08a59" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="592" y="510" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Alur transaksi utama</text>
+
+        <line x1="744" y1="506" x2="768" y2="506" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="776" y="510" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Panggilan internal</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
