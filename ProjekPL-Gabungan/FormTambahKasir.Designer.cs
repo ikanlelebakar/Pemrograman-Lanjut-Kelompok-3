@@ -34,9 +34,9 @@
             this.lblUsername = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.txtPassword = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblPassword = new Guna.UI2.WinForms.Guna2HtmlLabel();
-            this.txtRole = new Guna.UI2.WinForms.Guna2TextBox();
+            this.txtRole = new Guna.UI2.WinForms.Guna2ComboBox();
             this.lblRole = new Guna.UI2.WinForms.Guna2HtmlLabel();
-            this.txtStatus = new Guna.UI2.WinForms.Guna2TextBox();
+            this.txtStatus = new Guna.UI2.WinForms.Guna2ComboBox();
             this.lblStatus = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.btnBersihkan = new Guna.UI2.WinForms.Guna2Button();
             this.btnHapus = new Guna.UI2.WinForms.Guna2Button();
@@ -306,23 +306,23 @@
             // 
             // txtRole
             // 
+            this.txtRole.BackColor = System.Drawing.Color.Transparent;
             this.txtRole.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
             this.txtRole.BorderRadius = 6;
-            this.txtRole.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.txtRole.DefaultText = "";
-            this.txtRole.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
-            this.txtRole.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
-            this.txtRole.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
-            this.txtRole.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtRole.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.txtRole.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.txtRole.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
             this.txtRole.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
             this.txtRole.Font = new System.Drawing.Font("Poppins", 8.830189F);
             this.txtRole.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
             this.txtRole.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtRole.ItemHeight = 28;
+            this.txtRole.Items.AddRange(new object[] {
+            "Admin",
+            "Cashier"});
             this.txtRole.Location = new System.Drawing.Point(23, 335);
             this.txtRole.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.txtRole.Name = "txtRole";
-            this.txtRole.PlaceholderText = "Role";
-            this.txtRole.SelectedText = "";
             this.txtRole.Size = new System.Drawing.Size(342, 34);
             this.txtRole.TabIndex = 10;
             // 
@@ -338,23 +338,23 @@
             // 
             // txtStatus
             // 
+            this.txtStatus.BackColor = System.Drawing.Color.Transparent;
             this.txtStatus.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
             this.txtStatus.BorderRadius = 6;
-            this.txtStatus.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.txtStatus.DefaultText = "";
-            this.txtStatus.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
-            this.txtStatus.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
-            this.txtStatus.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
-            this.txtStatus.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtStatus.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.txtStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.txtStatus.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
             this.txtStatus.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
             this.txtStatus.Font = new System.Drawing.Font("Poppins", 8.830189F);
             this.txtStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(64)))), ((int)(((byte)(82)))));
             this.txtStatus.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtStatus.ItemHeight = 28;
+            this.txtStatus.Items.AddRange(new object[] {
+            "Aktif",
+            "Nonaktif"});
             this.txtStatus.Location = new System.Drawing.Point(23, 408);
             this.txtStatus.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.txtStatus.Name = "txtStatus";
-            this.txtStatus.PlaceholderText = "Status";
-            this.txtStatus.SelectedText = "";
             this.txtStatus.Size = new System.Drawing.Size(342, 34);
             this.txtStatus.TabIndex = 8;
             // 
@@ -599,8 +599,7 @@
             // FormTambahKasir
             // 
             this.AccessibleRole = System.Windows.Forms.AccessibleRole.Window;
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(247)))), ((int)(((byte)(248)))));
             this.ClientSize = new System.Drawing.Size(1366, 768);
             this.Controls.Add(this.lblJudulHalaman);
@@ -647,13 +646,13 @@
         private Guna.UI2.WinForms.Guna2Button btnBersihkan;
         private Guna.UI2.WinForms.Guna2Button btnHapus;
         private Guna.UI2.WinForms.Guna2Button btnUpdate;
-        private Guna.UI2.WinForms.Guna2TextBox txtStatus;
+        private Guna.UI2.WinForms.Guna2ComboBox txtStatus;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblStatus;
         private Guna.UI2.WinForms.Guna2TextBox txtUsername;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblUsername;
         private Guna.UI2.WinForms.Guna2TextBox txtPassword;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblPassword;
-        private Guna.UI2.WinForms.Guna2TextBox txtRole;
+        private Guna.UI2.WinForms.Guna2ComboBox txtRole;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblRole;
         private Guna.UI2.WinForms.Guna2Button btnDropzoneFoto;
         private Guna.UI2.WinForms.Guna2HtmlLabel lblJudulDataUsers;

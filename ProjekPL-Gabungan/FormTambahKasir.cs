@@ -21,6 +21,7 @@ namespace ProjekPL_Gabungan
         public FormTambahKasir()
         {
             InitializeComponent();
+            UiHelper.NormalizeFixedLayout(this);
 
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.None;
@@ -61,8 +62,6 @@ namespace ProjekPL_Gabungan
             btnNavTambahProduk.Click += btnNavTambahProduk_Click;
 
             dgvUsers.CellClick += dgvUsers_CellClick;
-            txtRole.PlaceholderText = "Role (Admin / Cashier)";
-            txtStatus.PlaceholderText = "Status (Aktif / Nonaktif)";
         }
 
         private void FormTambahKasir_Load(object sender, EventArgs e)
@@ -114,11 +113,18 @@ namespace ProjekPL_Gabungan
 
             txtUsername.Text = "";
             txtPassword.Text = "";
-            txtRole.Text = "Cashier";
-            txtStatus.Text = "Aktif";
+            PilihCombo(txtRole, "Cashier", "Cashier");
+            PilihCombo(txtStatus, "Aktif", "Aktif");
 
             TampilkanPreviewGambar(null);
             dgvUsers.ClearSelection();
+        }
+
+        private static void PilihCombo(Guna2ComboBox combo, string value, string fallback)
+        {
+            int idx = string.IsNullOrWhiteSpace(value) ? -1 : combo.FindStringExact(value.Trim());
+            if (idx < 0) idx = combo.FindStringExact(fallback);
+            combo.SelectedIndex = idx >= 0 ? idx : (combo.Items.Count > 0 ? 0 : -1);
         }
 
         private void TampilkanPreviewGambar(string path)
@@ -202,8 +208,8 @@ namespace ProjekPL_Gabungan
 
             txtUsername.Text = u.Username ?? "";
             txtPassword.Text = u.Password ?? "";
-            txtRole.Text = u.Role ?? "";
-            txtStatus.Text = u.Status ?? "";
+            PilihCombo(txtRole, u.Role, "Cashier");
+            PilihCombo(txtStatus, u.Status, "Aktif");
 
             TampilkanPreviewGambar(u.Image);
         }
@@ -239,8 +245,8 @@ namespace ProjekPL_Gabungan
                 NamaLengkap = username,
                 Username = username,
                 Password = txtPassword.Text ?? "",
-                Role = (txtRole.Text ?? "").Trim(),
-                Status = (txtStatus.Text ?? "").Trim(),
+                Role = Convert.ToString(txtRole.SelectedItem).Trim(),
+                Status = Convert.ToString(txtStatus.SelectedItem).Trim(),
                 Image = imagePath
             };
 
@@ -276,8 +282,8 @@ namespace ProjekPL_Gabungan
                 NamaLengkap = string.IsNullOrWhiteSpace(_selectedUser.NamaLengkap) ? username : _selectedUser.NamaLengkap,
                 Username = username,
                 Password = txtPassword.Text ?? "",
-                Role = (txtRole.Text ?? "").Trim(),
-                Status = (txtStatus.Text ?? "").Trim(),
+                Role = Convert.ToString(txtRole.SelectedItem).Trim(),
+                Status = Convert.ToString(txtStatus.SelectedItem).Trim(),
                 Image = imagePath
             };
 
